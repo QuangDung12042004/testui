@@ -238,150 +238,181 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
           )}
         </div>
 
-        <div className="flex-1 min-h-0 max-h-[340px] lg:max-h-none overflow-y-auto asa-scroll divide-y divide-slate-100">
+        <div className="flex-1 min-h-0 max-h-[360px] lg:max-h-none overflow-y-auto asa-scroll">
           {!docsFetched || !partner ? (
-            <div className="py-12 px-4 text-center text-xs text-slate-400">
+            <div className="py-12 px-4 text-center text-sm text-slate-400">
               Chọn đối tác và bấm <strong className="text-slate-600">Lấy danh sách chứng từ</strong> để đối chiếu.
             </div>
           ) : !hasAnyFetchedDocs ? (
-            <div className="py-12 px-4 text-center text-xs text-slate-500">
+            <div className="py-12 px-4 text-center text-sm text-slate-500">
               Khách hàng không có chứng từ.
             </div>
           ) : (
-            <>
-              {showReceiptOrders && unpaidOrders.length > 0 && (
-                <div>
-                  <div className="px-4 py-2.5 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-[13.5px]">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={
-                          unpaidOrders.length > 0 &&
-                          selectedOrderCodes.length === unpaidOrders.length
-                        }
-                        onChange={onToggleAllOrders}
-                        className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
-                      />
-                      <span className="font-bold text-amber-800">Phiếu bán hàng</span>
-                      <span className="text-amber-700/80 tabular-nums text-[12.5px]">
-                        ({selectedOrderCodes.length}/{unpaidOrders.length})
-                      </span>
-                    </div>
-                    <span className="font-bold text-amber-700 tabular-nums">
-                      {formatDotInput(goodsTotal) || '0'} ₫
-                    </span>
-                  </div>
-                  {unpaidOrders.map((o) => {
-                    const checked = selectedOrderCodes.includes(o.code);
-                    return (
-                      <div
-                        key={o.code}
-                        onClick={() => onToggleOrder(o.code)}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
-                          checked ? 'bg-amber-50/40' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={() => onToggleOrder(o.code)}
-                            className="mt-0.5 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
-                                {o.code}
-                              </span>
-                              <span className="text-[12.5px] text-slate-500 tabular-nums">
-                                {o.date}
-                              </span>
+            <table className="w-full border-collapse text-[13.5px]">
+              <thead className="sticky top-0 z-10 bg-slate-50/95 border-b border-slate-200 text-[11.5px] font-semibold tracking-wide text-slate-500 uppercase">
+                <tr>
+                  <th className="py-2.5 pl-4 pr-3 text-left">Diễn giải</th>
+                  <th className="py-2.5 px-3 text-center w-28">Ngày</th>
+                  <th className="py-2.5 px-3 text-right w-36">Số tiền</th>
+                  <th className="py-2.5 px-3 text-right w-40">Tổng tiền chọn</th>
+                  <th className="py-2.5 pl-2 pr-4 text-center w-16">Chọn</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {showReceiptOrders && unpaidOrders.length > 0 && (
+                  <>
+                    <tr className="bg-amber-50/80 border-y border-amber-200/75">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-amber-800 text-[13px] uppercase">
+                            Phiếu bán hàng
+                          </span>
+                          <span className="text-amber-700/80 tabular-nums text-[12.5px]">
+                            ({selectedOrderCodes.length}/{unpaidOrders.length})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 px-3 text-right font-bold text-amber-700 tabular-nums text-[14px]">
+                        {formatDotInput(goodsTotal) || '0'}
+                      </td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Chọn tất cả phiếu bán hàng"
+                          checked={
+                            unpaidOrders.length > 0 &&
+                            selectedOrderCodes.length === unpaidOrders.length
+                          }
+                          onChange={onToggleAllOrders}
+                          className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
+                        />
+                      </td>
+                    </tr>
+                    {unpaidOrders.map((o) => {
+                      const checked = selectedOrderCodes.includes(o.code);
+                      return (
+                        <tr
+                          key={o.code}
+                          onClick={() => onToggleOrder(o.code)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-amber-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {o.code}
                             </div>
                             {o.note && (
-                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
                                 {o.note}
                               </div>
                             )}
-                          </div>
-                        </div>
-                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
-                          {formatDotInput(o.totalSell)} ₫
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {showDisburseDocs && disburseSources.length > 0 && (
-                <div>
-                  <div className="px-4 py-2.5 bg-orange-50/80 border-b border-orange-100 flex items-center justify-between text-[13.5px]">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={
-                          disburseSources.length > 0 &&
-                          selectedDisburseKeys.length === disburseSources.length
-                        }
-                        onChange={onToggleAllDisburse}
-                        className="w-4 h-4 accent-[#9A3412] rounded cursor-pointer"
-                      />
-                      <span className="font-bold text-[#9A3412]">Chứng từ nguồn</span>
-                      <span className="text-[#9A3412]/80 tabular-nums text-[12.5px]">
-                        ({selectedDisburseKeys.length}/{disburseSources.length})
-                      </span>
-                    </div>
-                    <span className="font-bold text-[#9A3412] tabular-nums">
-                      {formatDotInput(selectedDocsTotal) || '0'} ₫
-                    </span>
-                  </div>
-                  {disburseSources.map((doc) => {
-                    const checked = selectedDisburseKeys.includes(doc.key);
-                    return (
-                      <div
-                        key={doc.key}
-                        onClick={() => onToggleDisburseKey(doc.key)}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
-                          checked ? 'bg-orange-50/40' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <input
-                            type="checkbox"
-                            checked={checked}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {o.date}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-slate-900 text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(o.totalSell)}
+                          </td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
                             onClick={(e) => e.stopPropagation()}
-                            onChange={() => onToggleDisburseKey(doc.key)}
-                            className="mt-0.5 w-4 h-4 accent-[#9A3412] rounded cursor-pointer shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleOrder(o.code)}
+                              className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
+
+                {showDisburseDocs && disburseSources.length > 0 && (
+                  <>
+                    <tr className="bg-orange-50/80 border-y border-orange-200/75">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-[#9A3412] text-[13px] uppercase">
+                            Chứng từ nguồn
+                          </span>
+                          <span className="text-[#9A3412]/80 tabular-nums text-[12.5px]">
+                            ({selectedDisburseKeys.length}/{disburseSources.length})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 px-3 text-right font-bold text-[#9A3412] tabular-nums text-[14px]">
+                        {formatDotInput(selectedDocsTotal) || '0'}
+                      </td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Chọn tất cả chứng từ nguồn"
+                          checked={
+                            disburseSources.length > 0 &&
+                            selectedDisburseKeys.length === disburseSources.length
+                          }
+                          onChange={onToggleAllDisburse}
+                          className="w-4 h-4 accent-[#9A3412] rounded cursor-pointer"
+                        />
+                      </td>
+                    </tr>
+                    {disburseSources.map((doc) => {
+                      const checked = selectedDisburseKeys.includes(doc.key);
+                      return (
+                        <tr
+                          key={doc.key}
+                          onClick={() => onToggleDisburseKey(doc.key)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-orange-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="flex items-center gap-2">
                               <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {doc.code}
                               </span>
-                              <span className="text-[12.5px] font-medium text-slate-500">
+                              <span className="text-[12px] font-medium text-slate-500">
                                 · {doc.sourceLabel}
-                              </span>
-                              <span className="text-[12.5px] text-slate-500 tabular-nums">
-                                {doc.date}
                               </span>
                             </div>
                             {doc.note && (
-                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
                                 {doc.note}
                               </div>
                             )}
-                          </div>
-                        </div>
-                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
-                          {formatDotInput(doc.amount)} ₫
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {doc.date}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-slate-900 text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(doc.amount)}
+                          </td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleDisburseKey(doc.key)}
+                              className="w-4 h-4 accent-[#9A3412] rounded cursor-pointer"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

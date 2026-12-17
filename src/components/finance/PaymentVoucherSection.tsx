@@ -321,226 +321,270 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 max-h-[340px] lg:max-h-none overflow-y-auto asa-scroll divide-y divide-slate-100">
+        <div className="flex-1 min-h-0 max-h-[360px] lg:max-h-none overflow-y-auto asa-scroll">
           {!showDocsList ? (
-            <div className="py-12 px-4 text-center text-xs text-slate-400">
+            <div className="py-12 px-4 text-center text-sm text-slate-400">
               Chọn khách hàng và bấm <strong className="text-slate-600">Lấy danh sách chứng từ</strong> để đối chiếu.
             </div>
           ) : totalDocsCount === 0 ? (
-            <div className="py-12 px-4 text-center text-xs text-slate-500">
+            <div className="py-12 px-4 text-center text-sm text-slate-500">
               Khách hàng không có chứng từ.
             </div>
           ) : (
-            <>
-              {depCount > 0 && (
-                <div>
-                  <div className="px-4 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between text-[13.5px]">
-                    <div className="flex items-center gap-2">
-                      {!isReadOnly && (
-                        <input
-                          type="checkbox"
-                          checked={
-                            availableDeposits.length > 0 &&
-                            selectedDepositIds.length === availableDeposits.length
-                          }
-                          onChange={onToggleAllDeposits}
-                          className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
-                        />
-                      )}
-                      <span className="font-bold text-emerald-800">Đặt cọc</span>
-                      <span className="text-emerald-700/80 tabular-nums text-[12.5px]">
-                        ({isReadOnly ? depCount : `${selectedDepositIds.length}/${depCount}`})
-                      </span>
-                    </div>
-                    <span className="font-bold text-emerald-700 tabular-nums">
-                      {formatDotInput(selectedDepSum) || '0'} ₫
-                    </span>
-                  </div>
-                  {(isReadOnly ? viewDeposits : availableDeposits).map((d) => {
-                    const id = 'id' in d ? d.id : 0;
-                    const checked = !isReadOnly && selectedDepositIds.includes(id);
-                    return (
-                      <div
-                        key={`dep-${d.code}`}
-                        onClick={() => !isReadOnly && onToggleDeposit(id)}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
-                          checked ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          {!isReadOnly && (
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => onToggleDeposit(id)}
-                              className="mt-0.5 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
-                                {d.code}
-                              </span>
-                              <span className="text-[12.5px] text-slate-500 tabular-nums">
-                                {'dateLabel' in d ? d.dateLabel : d.date}
-                              </span>
+            <table className="w-full border-collapse text-[13.5px]">
+              <thead className="sticky top-0 z-10 bg-slate-50/95 border-b border-slate-200 text-[11.5px] font-semibold tracking-wide text-slate-500 uppercase">
+                <tr>
+                  <th className="py-2.5 pl-4 pr-3 text-left">Diễn giải</th>
+                  <th className="py-2.5 px-3 text-center w-28">Ngày</th>
+                  <th className="py-2.5 px-3 text-right w-36">Số tiền</th>
+                  <th className="py-2.5 px-3 text-right w-40">Tổng tiền chọn</th>
+                  <th className="py-2.5 pl-2 pr-4 text-center w-16">Chọn</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {depCount > 0 && (
+                  <>
+                    <tr className="bg-emerald-50/75 border-y border-emerald-200/70">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-emerald-800 text-[13px] uppercase">
+                            Đặt cọc
+                          </span>
+                          <span className="text-emerald-700/80 tabular-nums text-[12.5px]">
+                            ({isReadOnly ? depCount : `${selectedDepositIds.length}/${depCount}`})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-bold text-emerald-700 tabular-nums text-[14px]">
+                        {formatDotInput(selectedDepSum) || '0'}
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        {!isReadOnly && (
+                          <input
+                            type="checkbox"
+                            aria-label="Chọn tất cả phiếu đặt cọc"
+                            checked={
+                              availableDeposits.length > 0 &&
+                              selectedDepositIds.length === availableDeposits.length
+                            }
+                            onChange={onToggleAllDeposits}
+                            className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                          />
+                        )}
+                      </td>
+                    </tr>
+                    {(isReadOnly ? viewDeposits : availableDeposits).map((d) => {
+                      const id = 'id' in d ? d.id : 0;
+                      const checked = !isReadOnly && selectedDepositIds.includes(id);
+                      return (
+                        <tr
+                          key={`dep-${d.code}`}
+                          onClick={() => !isReadOnly && onToggleDeposit(id)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-emerald-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {d.code}
                             </div>
                             {d.note && (
-                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
                                 {d.note}
                               </div>
                             )}
-                          </div>
-                        </div>
-                        <span className="font-bold text-emerald-700 text-[14.5px] tabular-nums shrink-0">
-                          {formatDotInput(d.amount)} ₫
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {'dateLabel' in d ? d.dateLabel : d.date}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-bold text-emerald-700 text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(d.amount)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {isReadOnly ? (
+                              <span className="text-emerald-600 font-bold">✓</span>
+                            ) : (
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => onToggleDeposit(id)}
+                                className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                              />
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
 
-              {recCount > 0 && (
-                <div>
-                  <div className="px-4 py-2.5 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between text-[13.5px]">
-                    <div className="flex items-center gap-2">
-                      {!isReadOnly && (
-                        <input
-                          type="checkbox"
-                          checked={
-                            availableReceipts.length > 0 &&
-                            selectedReceiptIds.length === availableReceipts.length
-                          }
-                          onChange={onToggleAllReceipts}
-                          className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
-                        />
-                      )}
-                      <span className="font-bold text-[#0052A3]">Phiếu thu tiền</span>
-                      <span className="text-[#0066CC]/80 tabular-nums text-[12.5px]">
-                        ({isReadOnly ? recCount : `${selectedReceiptIds.length}/${recCount}`})
-                      </span>
-                    </div>
-                    <span className="font-bold text-[#0066CC] tabular-nums">
-                      {formatDotInput(selectedRecSum) || '0'} ₫
-                    </span>
-                  </div>
-                  {(isReadOnly ? viewReceipts : availableReceipts).map((r) => {
-                    const id = 'id' in r ? r.id : 0;
-                    const checked = !isReadOnly && selectedReceiptIds.includes(id);
-                    return (
-                      <div
-                        key={`rec-${r.code}`}
-                        onClick={() => !isReadOnly && onToggleReceipt(id)}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
-                          checked ? 'bg-blue-50/40' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          {!isReadOnly && (
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => onToggleReceipt(id)}
-                              className="mt-0.5 w-4 h-4 accent-[#0066CC] rounded cursor-pointer shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
-                                {r.code}
-                              </span>
-                              <span className="text-[12.5px] text-slate-500 tabular-nums">
-                                {'dateLabel' in r ? r.dateLabel : r.date}
-                              </span>
+                {recCount > 0 && (
+                  <>
+                    <tr className="bg-blue-50/75 border-y border-blue-200/70">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-[#0052A3] text-[13px] uppercase">
+                            Phiếu thu tiền
+                          </span>
+                          <span className="text-[#0066CC]/80 tabular-nums text-[12.5px]">
+                            ({isReadOnly ? recCount : `${selectedReceiptIds.length}/${recCount}`})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-bold text-[#0066CC] tabular-nums text-[14px]">
+                        {formatDotInput(selectedRecSum) || '0'}
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        {!isReadOnly && (
+                          <input
+                            type="checkbox"
+                            aria-label="Chọn tất cả phiếu thu tiền"
+                            checked={
+                              availableReceipts.length > 0 &&
+                              selectedReceiptIds.length === availableReceipts.length
+                            }
+                            onChange={onToggleAllReceipts}
+                            className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
+                          />
+                        )}
+                      </td>
+                    </tr>
+                    {(isReadOnly ? viewReceipts : availableReceipts).map((r) => {
+                      const id = 'id' in r ? r.id : 0;
+                      const checked = !isReadOnly && selectedReceiptIds.includes(id);
+                      return (
+                        <tr
+                          key={`rec-${r.code}`}
+                          onClick={() => !isReadOnly && onToggleReceipt(id)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-blue-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {r.code}
                             </div>
                             {r.note && (
-                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
                                 {r.note}
                               </div>
                             )}
-                          </div>
-                        </div>
-                        <span className="font-bold text-[#0066CC] text-[14.5px] tabular-nums shrink-0">
-                          {formatDotInput(r.amount)} ₫
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {'dateLabel' in r ? r.dateLabel : r.date}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-bold text-[#0066CC] text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(r.amount)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {isReadOnly ? (
+                              <span className="text-[#0066CC] font-bold">✓</span>
+                            ) : (
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => onToggleReceipt(id)}
+                                className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
+                              />
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
 
-              {ordCount > 0 && (
-                <div>
-                  <div className="px-4 py-2.5 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-[13.5px]">
-                    <div className="flex items-center gap-2">
-                      {!isReadOnly && (
-                        <input
-                          type="checkbox"
-                          checked={
-                            unpaidOrders.length > 0 &&
-                            selectedOrderCodes.length === unpaidOrders.length
-                          }
-                          onChange={onToggleAllOrders}
-                          className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
-                        />
-                      )}
-                      <span className="font-bold text-amber-800">Phiếu bán hàng</span>
-                      <span className="text-amber-700/80 tabular-nums text-[12.5px]">
-                        ({isReadOnly ? ordCount : `${selectedOrderCodes.length}/${ordCount}`})
-                      </span>
-                    </div>
-                    <span className="font-bold text-amber-700 tabular-nums">
-                      {formatDotInput(selectedOrdSum) || '0'} ₫
-                    </span>
-                  </div>
-                  {(isReadOnly ? viewOrders : unpaidOrders).map((o) => {
-                    const checked = !isReadOnly && selectedOrderCodes.includes(o.code);
-                    return (
-                      <div
-                        key={`ord-${o.code}`}
-                        onClick={() => !isReadOnly && onToggleOrder(o.code)}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
-                          checked ? 'bg-amber-50/40' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          {!isReadOnly && (
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => onToggleOrder(o.code)}
-                              className="mt-0.5 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
-                                {o.code}
-                              </span>
-                              <span className="text-[12.5px] text-slate-500 tabular-nums">
-                                {o.date}
-                              </span>
+                {ordCount > 0 && (
+                  <>
+                    <tr className="bg-amber-50/80 border-y border-amber-200/75">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-amber-800 text-[13px] uppercase">
+                            Phiếu bán hàng
+                          </span>
+                          <span className="text-amber-700/80 tabular-nums text-[12.5px]">
+                            ({isReadOnly ? ordCount : `${selectedOrderCodes.length}/${ordCount}`})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 px-3 text-right font-bold text-amber-700 tabular-nums text-[14px]">
+                        {formatDotInput(selectedOrdSum) || '0'}
+                      </td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        {!isReadOnly && (
+                          <input
+                            type="checkbox"
+                            aria-label="Chọn tất cả phiếu bán hàng"
+                            checked={
+                              unpaidOrders.length > 0 &&
+                              selectedOrderCodes.length === unpaidOrders.length
+                            }
+                            onChange={onToggleAllOrders}
+                            className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
+                          />
+                        )}
+                      </td>
+                    </tr>
+                    {(isReadOnly ? viewOrders : unpaidOrders).map((o) => {
+                      const checked = !isReadOnly && selectedOrderCodes.includes(o.code);
+                      return (
+                        <tr
+                          key={`ord-${o.code}`}
+                          onClick={() => !isReadOnly && onToggleOrder(o.code)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-amber-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {o.code}
                             </div>
                             {o.note && (
-                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
                                 {o.note}
                               </div>
                             )}
-                          </div>
-                        </div>
-                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
-                          {formatDotInput(o.totalSell)} ₫
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {o.date}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-slate-900 text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(o.totalSell)}
+                          </td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {isReadOnly ? (
+                              <span className="text-amber-700 font-bold">✓</span>
+                            ) : (
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => onToggleOrder(o.code)}
+                                className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
+                              />
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
