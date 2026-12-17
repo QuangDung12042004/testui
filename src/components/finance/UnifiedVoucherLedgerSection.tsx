@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileSearch, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import type { DisburseSourceRow, MoneyEntryRow } from '../../types/erp';
+import type { DisburseSourceRow, MoneyEntryRow, Voucher } from '../../types/erp';
 import { formatDateVN, formatDotInput, parseDotInput } from '../../utils/erpLogic';
 import type { UnpaidOrderOption } from './PaymentVoucherSection';
 
@@ -15,6 +15,10 @@ interface UnifiedVoucherLedgerSectionProps {
   note: string;
   rows: MoneyEntryRow[];
   docsFetched: boolean;
+  availableDeposits: Voucher[];
+  selectedDepositIds: number[];
+  availableReceipts: Voucher[];
+  selectedReceiptIds: number[];
   unpaidOrders: UnpaidOrderOption[];
   selectedOrderCodes: string[];
   disburseSources: DisburseSourceRow[];
@@ -26,6 +30,10 @@ interface UnifiedVoucherLedgerSectionProps {
   diffVal: number;
   onChangeRows: React.Dispatch<React.SetStateAction<MoneyEntryRow[]>>;
   onFetchOrReloadDocs: () => boolean;
+  onToggleDeposit: (id: number) => void;
+  onToggleAllDeposits: () => void;
+  onToggleReceipt: (id: number) => void;
+  onToggleAllReceipts: () => void;
   onToggleOrder: (code: string) => void;
   onToggleAllOrders: () => void;
   onToggleDisburseKey: (key: string) => void;
@@ -51,6 +59,10 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
   date,
   rows,
   docsFetched,
+  availableDeposits,
+  selectedDepositIds,
+  availableReceipts,
+  selectedReceiptIds,
   unpaidOrders,
   selectedOrderCodes,
   disburseSources,
@@ -59,6 +71,10 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
   selectedDocsTotal,
   onChangeRows,
   onFetchOrReloadDocs,
+  onToggleDeposit,
+  onToggleAllDeposits,
+  onToggleReceipt,
+  onToggleAllReceipts,
   onToggleOrder,
   onToggleAllOrders,
   onToggleDisburseKey,
@@ -82,9 +98,22 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
     onClearError();
   };
 
-  const showReceiptOrders = docsFetched && Boolean(partner) && type === 'receipt';
+  const showDeposits = docsFetched && Boolean(partner) && type === 'deposit';
+  const showReceipts = docsFetched && Boolean(partner) && type === 'receipt';
+  const showReceiptOrders =
+    docsFetched && Boolean(partner) && (type === 'receipt' || type === 'deposit');
   const showDisburseDocs = docsFetched && Boolean(partner) && type === 'disburse';
+
+  const selectedDepSum = availableDeposits
+    .filter((d) => selectedDepositIds.includes(d.id))
+    .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const selectedRecSum = availableReceipts
+    .filter((r) => selectedReceiptIds.includes(r.id))
+    .reduce((s, r) => s + (Number(r.amount) || 0), 0);
+
   const hasAnyFetchedDocs =
+    (showDeposits && availableDeposits.length > 0) ||
+    (showReceipts && availableReceipts.length > 0) ||
     (showReceiptOrders && unpaidOrders.length > 0) ||
     (showDisburseDocs && disburseSources.length > 0);
 
@@ -259,6 +288,154 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
+                {showDeposits && availableDeposits.length > 0 && (
+                  <>
+                    <tr className="bg-emerald-50/75 border-y border-emerald-200/70">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-emerald-800 text-[13px] uppercase">
+                            Đặt cọc
+                          </span>
+                          <span className="text-emerald-700/80 tabular-nums text-[12.5px]">
+                            ({selectedDepositIds.length}/{availableDeposits.length})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-bold text-emerald-700 tabular-nums text-[14px]">
+                        {formatDotInput(selectedDepSum) || '0'}
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Chọn tất cả phiếu đặt cọc"
+                          checked={
+                            availableDeposits.length > 0 &&
+                            selectedDepositIds.length === availableDeposits.length
+                          }
+                          onChange={onToggleAllDeposits}
+                          className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                        />
+                      </td>
+                    </tr>
+                    {availableDeposits.map((d) => {
+                      const checked = selectedDepositIds.includes(d.id);
+                      return (
+                        <tr
+                          key={`u-dep-${d.code}`}
+                          onClick={() => onToggleDeposit(d.id)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-emerald-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {d.code}
+                            </div>
+                            {d.note && (
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
+                                {d.note}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {d.dateLabel}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-bold text-emerald-700 text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(d.amount)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleDeposit(d.id)}
+                              className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
+
+                {showReceipts && availableReceipts.length > 0 && (
+                  <>
+                    <tr className="bg-blue-50/75 border-y border-blue-200/70">
+                      <td colSpan={2} className="py-2 pl-4 pr-3">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="font-bold text-[#0052A3] text-[13px] uppercase">
+                            Phiếu thu tiền
+                          </span>
+                          <span className="text-[#0066CC]/80 tabular-nums text-[12.5px]">
+                            ({selectedReceiptIds.length}/{availableReceipts.length})
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-bold text-[#0066CC] tabular-nums text-[14px]">
+                        {formatDotInput(selectedRecSum) || '0'}
+                      </td>
+                      <td className="py-2 px-3 text-right text-slate-400 tabular-nums">—</td>
+                      <td className="py-2 pl-2 pr-4 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label="Chọn tất cả phiếu thu tiền"
+                          checked={
+                            availableReceipts.length > 0 &&
+                            selectedReceiptIds.length === availableReceipts.length
+                          }
+                          onChange={onToggleAllReceipts}
+                          className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
+                        />
+                      </td>
+                    </tr>
+                    {availableReceipts.map((r) => {
+                      const checked = selectedReceiptIds.includes(r.id);
+                      return (
+                        <tr
+                          key={`u-rec-${r.code}`}
+                          onClick={() => onToggleReceipt(r.id)}
+                          className={`cursor-pointer transition-colors ${
+                            checked ? 'bg-blue-50/40' : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
+                          <td className="py-2.5 pl-4 pr-3">
+                            <div className="font-mono text-[13.5px] font-bold text-slate-900">
+                              {r.code}
+                            </div>
+                            {r.note && (
+                              <div className="text-[13px] text-slate-600 truncate max-w-[360px] mt-0.5">
+                                {r.note}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-[13px] text-slate-600 tabular-nums whitespace-nowrap">
+                            {r.dateLabel}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-bold text-[#0066CC] text-[14px] tabular-nums whitespace-nowrap">
+                            {formatDotInput(r.amount)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">—</td>
+                          <td
+                            className="py-2.5 pl-2 pr-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => onToggleReceipt(r.id)}
+                              className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </>
+                )}
+
                 {showReceiptOrders && unpaidOrders.length > 0 && (
                   <>
                     <tr className="bg-amber-50/80 border-y border-amber-200/75">

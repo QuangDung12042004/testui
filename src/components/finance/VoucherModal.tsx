@@ -1095,6 +1095,10 @@ export const VoucherModal: React.FC<VoucherModalProps> = ({
                   note={note}
                   rows={isDisburse ? disburseRows : paidRows}
                   docsFetched={showDocs}
+                  availableDeposits={availableDeposits}
+                  selectedDepositIds={selectedDepositIds}
+                  availableReceipts={availableReceipts}
+                  selectedReceiptIds={selectedReceiptIds}
                   unpaidOrders={unpaidOrders}
                   selectedOrderCodes={selectedOrderCodes}
                   disburseSources={disburseSources}
@@ -1106,6 +1110,14 @@ export const VoucherModal: React.FC<VoucherModalProps> = ({
                   diffVal={paymentDiffVal}
                   onChangeRows={isDisburse ? setDisburseRows : setPaidRows}
                   onFetchOrReloadDocs={handleReloadPaymentDocs}
+                  onToggleDeposit={(id) =>
+                    toggleNumberId(selectedDepositIds, id, setSelectedDepositIds)
+                  }
+                  onToggleAllDeposits={handleToggleAllDeposits}
+                  onToggleReceipt={(id) =>
+                    toggleNumberId(selectedReceiptIds, id, setSelectedReceiptIds)
+                  }
+                  onToggleAllReceipts={handleToggleAllReceipts}
                   onToggleOrder={(code) =>
                     toggleStringKey(selectedOrderCodes, code, setSelectedOrderCodes)
                   }
