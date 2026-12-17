@@ -930,8 +930,8 @@ export const VoucherModal: React.FC<VoucherModalProps> = ({
           </button>
         </div>
 
-        {/* 1-Column Modal Body (Fixed on desktop; scrollable on mobile/tablet) */}
-        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:flex lg:flex-col asa-scroll px-4 md:px-5 py-3 space-y-3">
+        {/* 2-Column Split Modal Body (Compact Left Sidebar + Wide Right Workspace) */}
+        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden asa-scroll px-4 md:px-5 py-3.5 flex flex-col gap-3">
           {error && (
             <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs font-medium text-red-700 shrink-0">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -939,179 +939,209 @@ export const VoucherModal: React.FC<VoucherModalProps> = ({
             </div>
           )}
 
-          {/* Top Metadata Fields */}
-          <div className="bg-slate-50/75 border border-slate-200/80 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 shrink-0">
-            {mode === 'create' && (
-              <div className="sm:col-span-3">
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Loại phiếu
-                </label>
-                <SearchableSelect
-                  ariaLabel="Chọn loại chứng từ"
-                  value={type}
-                  onChange={(val) => handleTypeChange(val)}
-                  options={voucherTypeOptions}
+          <div className="lg:flex-1 lg:min-h-0 flex flex-col lg:flex-row gap-3.5">
+            {/* LEFT COLUMN: Compact width (300px) so right content is spacious */}
+            <div className="w-full lg:w-[300px] xl:w-[310px] lg:shrink-0 flex flex-col gap-3 lg:min-h-0">
+              <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+                <div className="text-[11.5px] font-bold uppercase tracking-wide text-slate-500">
+                  Thông tin phiếu
+                </div>
+
+                {mode === 'create' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Loại phiếu
+                    </label>
+                    <SearchableSelect
+                      ariaLabel="Chọn loại chứng từ"
+                      value={type}
+                      onChange={(val) => handleTypeChange(val)}
+                      options={voucherTypeOptions}
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {type === 'disburse' ? 'Khách hàng / Nhà cung cấp' : 'Khách hàng'}{' '}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <SearchableSelect
+                    ariaLabel={type === 'disburse' ? 'Chọn đối tác nhận chi' : 'Chọn khách hàng'}
+                    disabled={isReadOnly}
+                    placeholder={
+                      type === 'disburse'
+                        ? 'Chọn khách hàng hoặc nhà cung cấp...'
+                        : 'Chọn khách hàng...'
+                    }
+                    value={partner}
+                    onChange={handlePartnerChange}
+                    options={type === 'disburse' ? disbursePartnerOptions : customerOptions}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="voucher-date-input"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Ngày lập
+                  </label>
+                  <input
+                    id="voucher-date-input"
+                    type="date"
+                    disabled={isReadOnly}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-[13px] font-medium text-slate-900 tabular-nums outline-none focus:border-[#0066CC]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="voucher-note-textarea"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Diễn giải
+                  </label>
+                  <textarea
+                    id="voucher-note-textarea"
+                    rows={2}
+                    disabled={isReadOnly}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Nhập diễn giải..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#0066CC] disabled:bg-slate-50 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Equal-weight Summary Card */}
+              <div className="lg:mt-auto">
+                <PaymentSummaryBoxes
+                  goodsTotal={paymentGoodsTotal}
+                  selectedDocsTotal={paymentSelectedDocsTotal}
+                  amountToPay={paymentAmountToPay}
+                  totalMoney={paymentTotalMoney}
+                  diffVal={paymentDiffVal}
+                  variant="sidebar"
+                  accent={isDisburse ? 'rust' : 'blue'}
                 />
               </div>
-            )}
-
-            <div className={mode === 'create' ? 'sm:col-span-6' : 'sm:col-span-8'}>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                {type === 'disburse' ? 'Khách hàng / Nhà cung cấp' : 'Khách hàng'}{' '}
-                <span className="text-red-500">*</span>
-              </label>
-              <SearchableSelect
-                ariaLabel={type === 'disburse' ? 'Chọn đối tác nhận chi' : 'Chọn khách hàng'}
-                disabled={isReadOnly}
-                placeholder={
-                  type === 'disburse'
-                    ? 'Chọn khách hàng hoặc nhà cung cấp...'
-                    : 'Chọn khách hàng...'
-                }
-                value={partner}
-                onChange={handlePartnerChange}
-                options={type === 'disburse' ? disbursePartnerOptions : customerOptions}
-              />
             </div>
 
-            <div className={mode === 'create' ? 'sm:col-span-3' : 'sm:col-span-4'}>
-              <label
-                htmlFor="voucher-date-input"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                Ngày lập
-              </label>
-              <input
-                id="voucher-date-input"
-                type="date"
-                disabled={isReadOnly}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-[13px] font-medium text-slate-900 tabular-nums outline-none focus:border-[#0066CC]"
-              />
+            {/* RIGHT COLUMN: Wide main workspace */}
+            <div className="lg:flex-1 lg:min-w-0 flex flex-col lg:min-h-0">
+              {isPayment ? (
+                <PaymentVoucherSection
+                  isReadOnly={isReadOnly}
+                  voucher={voucher}
+                  partner={partner}
+                  date={date}
+                  note={note}
+                  availableDeposits={availableDeposits}
+                  availableReceipts={availableReceipts}
+                  unpaidOrders={unpaidOrders}
+                  selectedDepositIds={selectedDepositIds}
+                  selectedReceiptIds={selectedReceiptIds}
+                  selectedOrderCodes={selectedOrderCodes}
+                  paidRows={paidRows}
+                  docsFetched={showDocs}
+                  paymentSummary={paymentSummary}
+                  surplusAction={surplusAction}
+                  onToggleDeposit={(id) =>
+                    toggleNumberId(selectedDepositIds, id, setSelectedDepositIds)
+                  }
+                  onToggleAllDeposits={handleToggleAllDeposits}
+                  onToggleReceipt={(id) =>
+                    toggleNumberId(selectedReceiptIds, id, setSelectedReceiptIds)
+                  }
+                  onToggleAllReceipts={handleToggleAllReceipts}
+                  onToggleOrder={(code) =>
+                    toggleStringKey(selectedOrderCodes, code, setSelectedOrderCodes)
+                  }
+                  onToggleAllOrders={handleToggleAllOrders}
+                  onReloadDocs={handleReloadPaymentDocs}
+                  onChangePaidRows={setPaidRows}
+                  onChangeNote={setNote}
+                  onChangeSurplusAction={setSurplusAction}
+                  onClearError={() => setError('')}
+                />
+              ) : (
+                <UnifiedVoucherLedgerSection
+                  type={type}
+                  title={
+                    type === 'receipt'
+                      ? 'Khoản thu tiền'
+                      : type === 'deposit'
+                        ? 'Khoản đặt cọc'
+                        : type === 'disburse'
+                          ? 'Khoản chi tiền'
+                          : meta.label
+                  }
+                  addLabel={
+                    type === 'receipt'
+                      ? 'Thêm thu tiền'
+                      : type === 'deposit'
+                        ? 'Thêm đặt cọc'
+                        : type === 'disburse'
+                          ? 'Thêm khoản chi'
+                          : 'Thêm dòng'
+                  }
+                  accent={isDisburse ? 'rust' : 'blue'}
+                  isReadOnly={isReadOnly}
+                  partner={partner}
+                  date={date}
+                  note={note}
+                  rows={isDisburse ? disburseRows : paidRows}
+                  docsFetched={showDocs}
+                  unpaidOrders={unpaidOrders}
+                  selectedOrderCodes={selectedOrderCodes}
+                  disburseSources={disburseSources}
+                  selectedDisburseKeys={selectedDisburseKeys}
+                  goodsTotal={paymentGoodsTotal}
+                  selectedDocsTotal={paymentSelectedDocsTotal}
+                  amountToPay={paymentAmountToPay}
+                  totalMoney={paymentTotalMoney}
+                  diffVal={paymentDiffVal}
+                  onChangeRows={isDisburse ? setDisburseRows : setPaidRows}
+                  onFetchOrReloadDocs={handleReloadPaymentDocs}
+                  onToggleOrder={(code) =>
+                    toggleStringKey(selectedOrderCodes, code, setSelectedOrderCodes)
+                  }
+                  onToggleAllOrders={handleToggleAllOrders}
+                  onToggleDisburseKey={(key) =>
+                    toggleStringKey(selectedDisburseKeys, key, setSelectedDisburseKeys)
+                  }
+                  onToggleAllDisburse={() => {
+                    if (selectedDisburseKeys.length === disburseSources.length) {
+                      setSelectedDisburseKeys([]);
+                    } else {
+                      setSelectedDisburseKeys(disburseSources.map((d) => d.key));
+                    }
+                    setError('');
+                  }}
+                  onChangeNote={setNote}
+                  onClearError={() => setError('')}
+                />
+              )}
             </div>
           </div>
-
-          {/* === PAYMENT SECTION === */}
-          {isPayment && (
-            <PaymentVoucherSection
-              isReadOnly={isReadOnly}
-              voucher={voucher}
-              partner={partner}
-              date={date}
-              note={note}
-              availableDeposits={availableDeposits}
-              availableReceipts={availableReceipts}
-              unpaidOrders={unpaidOrders}
-              selectedDepositIds={selectedDepositIds}
-              selectedReceiptIds={selectedReceiptIds}
-              selectedOrderCodes={selectedOrderCodes}
-              paidRows={paidRows}
-              docsFetched={showDocs}
-              paymentSummary={paymentSummary}
-              surplusAction={surplusAction}
-              onToggleDeposit={(id) =>
-                toggleNumberId(selectedDepositIds, id, setSelectedDepositIds)
-              }
-              onToggleAllDeposits={handleToggleAllDeposits}
-              onToggleReceipt={(id) =>
-                toggleNumberId(selectedReceiptIds, id, setSelectedReceiptIds)
-              }
-              onToggleAllReceipts={handleToggleAllReceipts}
-              onToggleOrder={(code) =>
-                toggleStringKey(selectedOrderCodes, code, setSelectedOrderCodes)
-              }
-              onToggleAllOrders={handleToggleAllOrders}
-              onReloadDocs={handleReloadPaymentDocs}
-              onChangePaidRows={setPaidRows}
-              onChangeNote={setNote}
-              onChangeSurplusAction={setSurplusAction}
-              onClearError={() => setError('')}
-            />
-          )}
-
-          {/* === UNIFIED SECTION FOR RECEIPT / DEPOSIT / DISBURSE / CUSTOM === */}
-          {!isPayment && (
-            <UnifiedVoucherLedgerSection
-              type={type}
-              title={
-                type === 'receipt'
-                  ? 'Phiếu thu tiền'
-                  : type === 'deposit'
-                    ? 'Phiếu đặt cọc'
-                    : type === 'disburse'
-                      ? 'Phiếu chi tiền'
-                      : meta.label
-              }
-              addLabel={
-                type === 'receipt'
-                  ? 'Thêm thu tiền'
-                  : type === 'deposit'
-                    ? 'Thêm đặt cọc'
-                    : type === 'disburse'
-                      ? 'Thêm khoản chi'
-                      : 'Thêm dòng'
-              }
-              accent={isDisburse ? 'rust' : 'blue'}
-              isReadOnly={isReadOnly}
-              partner={partner}
-              date={date}
-              note={note}
-              rows={isDisburse ? disburseRows : paidRows}
-              docsFetched={showDocs}
-              unpaidOrders={unpaidOrders}
-              selectedOrderCodes={selectedOrderCodes}
-              disburseSources={disburseSources}
-              selectedDisburseKeys={selectedDisburseKeys}
-              goodsTotal={paymentGoodsTotal}
-              selectedDocsTotal={paymentSelectedDocsTotal}
-              amountToPay={paymentAmountToPay}
-              totalMoney={paymentTotalMoney}
-              diffVal={paymentDiffVal}
-              onChangeRows={isDisburse ? setDisburseRows : setPaidRows}
-              onFetchOrReloadDocs={handleReloadPaymentDocs}
-              onToggleOrder={(code) =>
-                toggleStringKey(selectedOrderCodes, code, setSelectedOrderCodes)
-              }
-              onToggleAllOrders={handleToggleAllOrders}
-              onToggleDisburseKey={(key) =>
-                toggleStringKey(selectedDisburseKeys, key, setSelectedDisburseKeys)
-              }
-              onToggleAllDisburse={() => {
-                if (selectedDisburseKeys.length === disburseSources.length) {
-                  setSelectedDisburseKeys([]);
-                } else {
-                  setSelectedDisburseKeys(disburseSources.map((d) => d.key));
-                }
-                setError('');
-              }}
-              onChangeNote={setNote}
-              onClearError={() => setError('')}
-            />
-          )}
         </div>
 
-        {/* Sticky Footer */}
-        <div className="px-4 md:px-5 py-3 border-t border-slate-200 bg-white shrink-0 space-y-3">
-          {/* Desktop Segmented 4-Metric Summary Strip */}
-          <div className="hidden lg:flex justify-end">
-            <PaymentSummaryBoxes
-              goodsTotal={paymentGoodsTotal}
-              selectedDocsTotal={paymentSelectedDocsTotal}
-              amountToPay={paymentAmountToPay}
-              totalMoney={paymentTotalMoney}
-              diffVal={paymentDiffVal}
-              variant="desktop-footer"
-              accent={isDisburse ? 'rust' : 'blue'}
-            />
+        {/* Clean Sticky Footer */}
+        <div className="px-4 md:px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-between gap-3 shrink-0">
+          <div className="text-xs text-slate-500 hidden sm:block">
+            Người lập:{' '}
+            <span className="font-semibold text-slate-700">
+              {voucher?.creator || currentUser}
+            </span>
           </div>
-
-          {/* Bottom Action Buttons (Đóng / Lưu) */}
-          <div className="flex items-center justify-end gap-2.5 lg:pt-2.5 lg:border-t lg:border-slate-100">
+          <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-none sm:min-w-[88px] h-11 lg:h-9 px-5 rounded-xl lg:rounded-lg border border-slate-200 bg-white text-[13.5px] lg:text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              className="flex-1 sm:flex-none sm:min-w-[88px] h-10 lg:h-9 px-5 rounded-xl lg:rounded-lg border border-slate-200 bg-white text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
             >
               Đóng
             </button>
@@ -1119,7 +1149,7 @@ export const VoucherModal: React.FC<VoucherModalProps> = ({
               <button
                 type="button"
                 onClick={handleSave}
-                className={`flex-1 sm:flex-none sm:min-w-[96px] h-11 lg:h-9 px-6 rounded-xl lg:rounded-lg text-white text-[13.5px] lg:text-[13px] font-semibold transition-colors ${
+                className={`flex-1 sm:flex-none sm:min-w-[96px] h-10 lg:h-9 px-6 rounded-xl lg:rounded-lg text-white text-[13px] font-semibold ${
                   isDisburse
                     ? 'bg-[#9A3412] hover:bg-[#7C2D12]'
                     : 'bg-[#0066CC] hover:bg-[#0052A3]'
