@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ASA Quang Dũng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-canvas: #F5F7FA;
+      --bg-control: #F2F5F9;
+      --bg-control-hover: #E9EEF5;
+      --bg-subtle: #F8FAFC;
+
+      --ocean: #0066CC;
+      --ocean-hover: #0052A3;
+      --ocean-tint: #EBF4FF;
+      --ocean-whisper: #F4F9FF;
+      --ocean-track: #E2EDF9;
+
+      --border-hairline: #ECEFF4;
+      --border-input: #DCE2EC;
+      --border-tree: #D5DCE6;
+
+      --ink-primary: #111827;
+      --ink-secondary: #5C6778;
+      --ink-muted: #8E99A8;
+      --ink-white: #FFFFFF;
+
+      --green-bg: #ECFDF3;
+      --green-ink: #15803D;
+      --amber-bg: #FEF7E6;
+      --amber-ink: #B45309;
+
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --r-xl: 16px;
+      --r-2xl: 20px;
+      --r-sheet: 24px;
+      --r-full: 999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -8px rgba(15, 23, 42, 0.045);
+      --shadow-sheet: 0 24px 64px -12px rgba(15, 23, 42, 0.16), 0 6px 20px -4px rgba(15, 23, 42, 0.06);
+      --shadow-toast: 0 12px 32px -6px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Apple Native Form Controls */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    select.select,
+    select.cell-select,
+    select,
+    select.select,
+    select.filter-select,
+    select.pag-size {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%235C6778' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      padding-right: 30px !important;
+      line-height: normal;
+      text-overflow: ellipsis;
+    }
+    .field .select, .field .input {
+      height: 40px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    select.filter-select {
+      background-position: right 2px center;
+      padding-right: 20px !important;
+    }
+
+    /* ================= LAYOUT SHELL ================= */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    /* ================= SIDEBAR (ASA_PMS FORM — PURE WHITE 224px) ================= */
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--bg-white);
+      border-right: 1px solid var(--border-hairline);
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 36px;
+    }
+    .sidebar-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-white);
+      border: 1px solid #E4E9F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar-logo:hover { border-color: var(--ocean); transform: scale(1.03); }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #9AA5B4;
+      padding: 0 12px 10px;
+      text-transform: uppercase;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--r-lg);
+      font-size: 14px;
+      font-weight: 500;
+      color: #1F2937;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-item:hover:not(.active) { background: var(--bg-control); }
+    .nav-item.active { background: var(--ocean); color: var(--ink-white); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .nav-subtree { display: flex; gap: 16px; padding: 6px 8px 10px 22px; }
+    .nav-tree-line { width: 1.5px; background: var(--border-tree); border-radius: 2px; flex-shrink: 0; }
+    .nav-sub-items { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .nav-sub-link {
+      font-size: 13px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-sub-link:hover { color: var(--ink-primary); }
+    .nav-sub-link.active { color: var(--ocean); font-weight: 600; }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 60px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(236, 239, 244, 0.8);
+      background: rgba(245, 247, 250, 0.82);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+    .breadcrumb .current { color: var(--ink-primary); font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .topbar-date { font-size: 12.5px; color: var(--ink-muted); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-white);
+      padding: 5px 12px 5px 6px;
+      border-radius: var(--r-full);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      color: var(--ink-white);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-name { font-size: 12.5px; font-weight: 500; color: var(--ink-primary); }
+
+    .content {
+      padding: 24px 20px 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ================= PAGE HEADER ================= */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+    .page-subtitle { margin-top: 4px; font-size: 13.5px; color: var(--ink-secondary); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--r-lg);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--ocean); color: var(--ink-white); }
+    .btn-primary:hover { background: var(--ocean-hover); }
+    .btn-soft-ocean { background: var(--ocean-tint); color: var(--ocean); }
+    .btn-soft-ocean:hover { background: #DCEBFF; }
+    .btn-white {
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .btn-white:hover { background: #FAFBFC; }
+    .btn-neutral { background: var(--bg-control); color: var(--ink-primary); }
+    .btn-neutral:hover { background: var(--bg-control-hover); }
+    .btn-ghost { background: transparent; color: var(--ink-secondary); padding: 0 12px; font-weight: 500; }
+    .btn-ghost:hover { background: var(--bg-control); color: var(--ink-primary); }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 12.5px; border-radius: var(--r-md); }
+
+    /* ================= METRIC CARDS ================= */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .metric-card {
+      background: var(--bg-white);
+      border-radius: var(--r-2xl);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .metric-label { font-size: 13px; font-weight: 500; color: var(--ink-secondary); }
+    .metric-hint { font-size: 12px; font-weight: 600; color: var(--ocean); }
+    .metric-hint.muted { color: var(--ink-muted); font-weight: 500; }
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+    .metric-value.ocean { color: var(--ocean); }
+    .metric-bar-track { height: 5px; width: 100%; background: var(--ocean-track); border-radius: var(--r-full); overflow: hidden; }
+    .metric-bar-fill { height: 100%; background: var(--ocean); border-radius: var(--r-full); transition: width 0.35s ease; }
+    .metric-foot { font-size: 12.5px; color: var(--ink-muted); }
+    .metric-foot strong { color: var(--ink-secondary); font-weight: 600; }
+
+    /* Separate Filter Surface */
+    .filter-surface {
+      background: var(--bg-white);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ================= TABLE SURFACE ================= */
+    .table-surface {
+      background: var(--bg-white);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 250px);
+      min-height: 460px;
+    }
+    .filter-toolbar {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .search-box {
+      flex: 1 1 180px;
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-control);
+      border-radius: var(--r-lg);
+      padding: 0 14px;
+      height: 40px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-box:focus-within {
+      background: var(--bg-white);
+      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.22);
+    }
+    .search-box svg { width: 16px; height: 16px; color: var(--ink-muted); flex-shrink: 0; }
+    .search-box input {
+      border: none; background: transparent; outline: none; width: 100%;
+      font-family: inherit; font-size: 13.5px; color: var(--ink-primary);
+    }
+    .search-box input::placeholder { color: var(--ink-muted); }
+
+    .filter-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-control);
+      border-radius: var(--r-lg);
+      height: 40px;
+      padding: 0 12px;
+      gap: 7px;
+      transition: background 0.15s ease;
+    }
+    .filter-select-wrap:hover { background: var(--bg-control-hover); }
+    .filter-select-wrap svg { width: 15px; height: 15px; color: var(--ink-secondary); flex-shrink: 0; }
+    .filter-select-wrap.active-filter { background: var(--ocean-tint); }
+    .filter-select-wrap.active-filter svg,
+    .filter-select-wrap.active-filter select { color: var(--ocean); font-weight: 600; }
+    .filter-select {
+      border: none; background: transparent; outline: none;
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      color: var(--ink-primary); cursor: pointer;
+    }
+
+    .table-scroll { width: 100%; flex: 1; min-height: 0; overflow: auto; }
+    table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 920px; }
+    table.data-table th {
+      text-align: left; padding: 13px 16px; font-size: 12px; font-weight: 500;
+      color: var(--ink-muted); border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-white); white-space: nowrap;
+      position: sticky; top: 0; z-index: 2;
+    }
+    table.data-table th:first-child, table.data-table td:first-child { padding-left: 24px; }
+    table.data-table th:last-child, table.data-table td:last-child { padding-right: 24px; }
+    table.data-table th.num, table.data-table td.num { text-align: right; }
+    table.data-table th.center, table.data-table td.center { text-align: center; }
+
+    table.data-table tbody tr {
+      transition: background 0.14s ease;
+      cursor: pointer;
+    }
+    table.data-table tbody tr:hover { background: #F9FBFE; }
+    table.data-table td { padding: 16px 16px; vertical-align: middle; border-bottom: 1px solid #F1F4F8; }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+
+    .cell-code { font-weight: 600; color: var(--ocean); font-size: 13.5px; }
+    .cell-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .cell-primary { font-weight: 500; color: var(--ink-primary); font-size: 13.5px; }
+    .plate-pill {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: var(--r-sm); background: var(--bg-control);
+      color: var(--ink-primary); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .cell-money, table.data-table td.num { font-weight: 600; color: var(--ink-primary); white-space: nowrap; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; padding: 4px 11px;
+      border-radius: var(--r-full); font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .status-active { background: var(--ocean-tint); color: var(--ocean); }
+    .status-done { background: var(--green-bg); color: var(--green-ink); }
+    .status-draft { background: var(--amber-bg); color: var(--amber-ink); }
+
+    .row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: var(--r-sm); border: none;
+      background: var(--bg-control); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--bg-control-hover); color: var(--ink-primary); }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    .pagination-bar {
+      padding: 15px 24px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .pag-left { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--ink-secondary); }
+    .pag-size {
+      background: var(--bg-control); border: none; border-radius: var(--r-sm);
+      padding: 5px 10px; font-family: inherit; font-size: 12.5px; font-weight: 500;
+      color: var(--ink-primary); cursor: pointer; outline: none;
+    }
+    .pag-controls { display: flex; align-items: center; gap: 6px; }
+    .pag-btn {
+      min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--r-sm);
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .pag-btn:hover:not(.active):not(:disabled) { background: var(--bg-control); color: var(--ink-primary); }
+    .pag-btn.active { background: var(--ocean); color: var(--ink-white); font-weight: 600; }
+    .pag-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .empty-state { padding: 56px 24px; text-align: center; color: var(--ink-muted); }
+
+    /* ================= APPLE SHEETS (MODALS) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      animation: fadeIn 0.18s ease;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.sub-layer { z-index: 150; background: rgba(15, 23, 42, 0.38); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 1180px;
+      max-height: 92vh;
+      background: var(--bg-white);
+      border-radius: var(--r-sheet);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet.picker-sheet { max-width: 1240px; }
+
+    .sheet-header {
+      padding: 24px 32px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .sheet-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sheet-title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .code-badge {
+      padding: 3px 10px; border-radius: var(--r-sm);
+      background: var(--ocean-tint); color: var(--ocean);
+      font-size: 12.5px; font-weight: 600;
+    }
+    .sheet-subtitle { margin-top: 4px; font-size: 13px; color: var(--ink-secondary); }
+    .close-circle {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--bg-control); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .close-circle:hover { background: var(--bg-control-hover); color: var(--ink-primary); }
+
+    .sheet-body {
+      padding: 24px 32px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .apple-group {
+      background: #F7F9FC;
+      border: 1px solid rgba(15, 23, 42, 0.055);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--ink-primary); letter-spacing: -0.01em; }
+    .section-note { font-size: 12px; color: var(--ink-muted); }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .info-item-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
+    .info-item-val { font-size: 14px; font-weight: 600; color: var(--ink-primary); }
+    .info-item-val.ocean { color: var(--ocean); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); }
+    .field label .req { color: var(--ocean); }
+
+    .input, .select {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.11);
+      background: var(--bg-white);
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      outline: none;
+      width: 100%;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.15);
+    }
+
+    .code-input-wrap {
+      display: flex; align-items: center; height: 40px;
+      border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.11);
+      background: var(--bg-white); padding: 0 4px 0 13px; gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .code-input-wrap:focus-within {
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.15);
+    }
+    .code-input-wrap input {
+      border: none; outline: none; background: transparent; flex: 1; min-width: 0;
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ocean);
+    }
+    .gen-btn {
+      height: 30px; padding: 0 9px; border-radius: var(--r-sm); border: none;
+      background: var(--ocean-tint); color: var(--ocean);
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+    }
+    .gen-btn:hover { background: #DCEBFF; }
+
+    /* Inner Tables */
+    .sheet-table-wrap { width: 100%; overflow-x: auto; }
+    table.sheet-table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    table.sheet-table th {
+      text-align: left; padding: 10px 10px; font-size: 11.5px; font-weight: 500;
+      color: var(--ink-muted); border-bottom: 1px solid var(--border-hairline); white-space: nowrap;
+    }
+    table.sheet-table td {
+      padding: 12px 10px; border-bottom: 1px solid #F2F4F8;
+      vertical-align: middle; font-size: 13px;
+    }
+    table.sheet-table th.num, table.sheet-table td.num { text-align: right; }
+    table.sheet-table th.center, table.sheet-table td.center { text-align: center; }
+    table.sheet-table tr.selected-row td { background: var(--ocean-whisper); }
+
+    .cell-input {
+      height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border-input);
+      background: var(--bg-white); padding: 0 9px; font-family: inherit; font-size: 13px;
+      color: var(--ink-primary); outline: none; width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cell-input:focus {
+      border-color: var(--ocean);
+      box-shadow: 0 0 0 2.5px rgba(0, 102, 204, 0.14);
+    }
+    .cell-input.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .apple-unit-wrap { position: relative; width: 100%; display: flex; align-items: center; }
+    .apple-unit-wrap input { padding-right: 30px; }
+    .apple-unit {
+      position: absolute; right: 10px; font-size: 11.5px; font-weight: 500;
+      color: var(--ink-muted); pointer-events: none;
+    }
+
+    /* Apple Custom Checkbox */
+    .apple-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.5px solid #C7D1DF;
+      background: var(--bg-white);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .apple-check:hover { border-color: var(--ocean); }
+    .apple-check:checked {
+      background: var(--ocean);
+      border-color: var(--ocean);
+    }
+    .apple-check:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #FFFFFF;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+
+    .add-line-btn {
+      margin-top: 10px; width: 100%; height: 40px; border-radius: var(--r-lg);
+      border: 1px dashed #CBD7E6; background: transparent; color: var(--ocean);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .add-line-btn:hover { background: var(--ocean-whisper); border-color: var(--ocean); }
+
+    .summary-strip {
+      background: var(--bg-canvas);
+      border-radius: var(--r-xl);
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .sum-item { display: flex; flex-direction: column; gap: 3px; }
+    .sum-item.right { text-align: right; }
+    .sum-k { font-size: 12px; color: var(--ink-secondary); }
+    .sum-v { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .sum-v.big { font-size: 24px; color: var(--ocean); }
+    .sum-sub { font-size: 11.5px; color: var(--ink-muted); }
+
+    .sheet-footer {
+      padding: 18px 32px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-white);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .sheet-footer-note { font-size: 12.5px; color: var(--ink-secondary); }
+    .sheet-footer-note strong { color: var(--ocean); }
+    .sheet-footer-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Picker Toolbar inside Sub-Popup */
+    .picker-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--ink-primary); color: var(--ink-white);
+      padding: 12px 18px; border-radius: var(--r-lg);
+      font-size: 13px; font-weight: 500; box-shadow: var(--shadow-toast);
+      display: flex; align-items: center; gap: 9px;
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 250;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Drawer, Hamburger & iOS Bottom Nav */
+    .mobile-menu-btn {
+      display: none; width: 38px; height: 38px; border-radius: 10px; border: none;
+      background: var(--bg-white); color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(4px); z-index: 89;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 1120px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .form-grid-4, .info-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+      .summary-strip .sum-item.right {
+        grid-column: 1 / -1; text-align: left;
+        padding-top: 10px; border-top: 1px solid var(--border-hairline);
+      }
+    }
+    @media (max-width: 960px) {
+      body { padding-bottom: 78px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 95;
+        transform: translateX(-105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 12px 0 36px rgba(15, 23, 42, 0.14);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { padding: 0 16px; gap: 10px; }
+      .topbar-date { display: none; }
+      .user-name { display: none; }
+      .user-chip { padding: 3px; }
+      .content { padding: 14px 16px 28px; gap: 16px; }
+      .page-title { font-size: 22px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; justify-content: center; }
+      .filter-toolbar { padding: 14px 16px; gap: 8px; }
+      .search-box { flex: 1 1 100%; min-width: 0; }
+      .filter-select-wrap { flex: 1 1 calc(50% - 4px); min-width: 140px; }
+      .filter-select { width: 100%; }
+      .table-surface { height: auto; min-height: 420px; }
+      .table-scroll { -webkit-overflow-scrolling: touch; }
+      .pagination-bar { padding: 14px 16px; }
+      .mobile-bottom-nav {
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid var(--border-hairline);
+        z-index: 80; padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      }
+      .mob-tab {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; text-decoration: none; color: var(--ink-muted);
+        font-size: 10px; font-weight: 600; border-radius: 10px; min-width: 0; padding: 0 2px;
+      }
+      .mob-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .mob-tab svg { width: 20px; height: 20px; flex-shrink: 0; }
+      .mob-tab.active { color: var(--ocean); }
+      .toast { left: 16px; right: 16px; bottom: 78px; justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .sheet { max-width: 100%; max-height: 94dvh; border-radius: 22px 22px 0 0; }
+      .sheet-header { padding: 18px 18px 14px; }
+      .sheet-title { font-size: 18px; }
+      .sheet-body { padding: 16px 18px 20px; gap: 16px; }
+      .apple-group { padding: 14px; }
+      .form-grid-4, .form-grid-3, .form-grid-2, .info-grid { grid-template-columns: 1fr; }
+      .sheet-footer { padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); flex-direction: column; align-items: stretch; gap: 10px; }
+      .sheet-footer-actions { display: flex; gap: 8px; }
+      .sheet-footer-actions .btn { flex: 1; justify-content: center; }
+      .filter-select-wrap { flex: 1 1 100%; min-width: 0; }
+    }
+    html, body { overflow-x: hidden; }
+    .main-area { min-width: 0; overflow-x: hidden; }
+    .sheet-table-wrap { -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+    .sticky-goods-head {
+      position: sticky; top: -24px; z-index: 6;
+      background: var(--bg-white); padding: 10px 0 12px; margin-bottom: 0;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: nowrap; gap: 8px;
+    }
+    .sticky-goods-head .section-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-goods-head .btn { flex-shrink: 0; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .sticky-goods-head { top: -16px; }
+      .sticky-goods-head .section-title { font-size: 14px; }
+      .sticky-goods-head .btn { height: 32px; padding: 0 10px; font-size: 12px; }
+      table.data-table .cell-sub { display: none; }
+    }
+    @media (max-height: 520px) {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .sheet { max-width: 100%; max-height: 98dvh; border-radius: 18px 18px 0 0; }
+      .sheet-header { padding: 12px 18px; }
+      .sheet-body { padding: 12px 18px; }
+      .sheet-footer { padding: 10px 18px; }
+    }
+    #orderModal .sheet { height: 88vh; max-height: 92vh; }
+    #pickerModal .sheet.picker-sheet {
+      max-width: 1320px;
+      height: 88vh;
+      max-height: 92vh;
+    }
+    #pickerModal .sheet-body {
+      overflow: hidden;
+      min-height: 0;
+    }
+    #pickerModal .picker-toolbar,
+    #pickerModal #pkSummaryStrip {
+      flex-shrink: 0;
+    }
+    #pickerModal .fixed-list-frame {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+    }
+    .fixed-list-frame {
+      max-height: 220px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      background: var(--bg-white);
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F8FAFC;
+    }
+    .fixed-list-frame::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .fixed-list-frame::-webkit-scrollbar-track {
+      background: #F8FAFC;
+      border-radius: 0 14px 14px 0;
+    }
+    .fixed-list-frame::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+      border: 2px solid #F8FAFC;
+    }
+    .fixed-list-frame::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .fixed-list-frame table.sheet-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .fixed-list-frame table.sheet-table th {
+      position: sticky; top: 0; background: var(--bg-white); z-index: 3;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .sheet-footer-actions { margin-left: auto; }
+    .page-subtitle, .sheet-subtitle, .section-note, .sum-sub, .sheet-footer-note { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="asa-theme.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR (ASA_PMS FORM — PURE WHITE 224px) ==================== -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-logo-wrap">
+        <a href="index.html" class="sidebar-logo" title="ASA Logistics ERP">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M5 21.5L10.8 9.5L16.2 21.5" stroke="#0066CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16.2 21.5L21.6 9.5L27 21.5" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 17.5C11.5 15.8 14.5 19.2 17.5 17.5C20.2 16 22 17.2 24 17.5" stroke="#0066CC" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="sidebar-section-label">Danh mục</div>
+
+      <nav class="nav-list">
+        <a class="nav-item" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+          Chuyến xe
+        </a>
+
+        <!-- ACTIVE: PHIẾU BÁN HÀNG -->
+        <a class="nav-item active" href="phieu-ban-hang.html">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.75"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          Phiếu bán hàng
+        </a>
+
+        <a class="nav-item" href="phieu-thanh-toan.html">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M2 10h20M6 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Tài chính & Cọc
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Mở menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span>Phiếu bán hàng</span>
+            <span>›</span>
+            <span class="current">Danh sách phiếu bán hàng</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date">Thứ Hai, 07/12/2026</span>
+          <div class="user-chip">
+            <div class="user-avatar">NA</div>
+            <span class="user-name">Nguyễn Văn An</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Quản lý Phiếu bán hàng</h1>
+            <p class="page-subtitle">Tạo phiếu xuất bán hàng trực tiếp từ tồn kho các chuyến xe và tự động khấu trừ số lượng</p>
+          </div>
+        </div>
+
+        <!-- Separate Filter & Create Surface -->
+        <div class="filter-create-row">
+          <button class="btn btn-primary" onclick="openOrderModal('create')" style="white-space:nowrap;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Tạo phiếu bán hàng
+          </button>
+        </div>
+        <section class="filter-surface">
+          <!-- Filter & Search Toolbar -->
+          <div class="filter-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input id="searchInput" type="text" placeholder="Tìm theo tên khách hàng, mã phiếu bán hàng..." oninput="handleFilterChange()" />
+            </div>
+
+            <div class="filter-select-wrap active-filter" id="dateWrap">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <select class="filter-select" id="dateFilter" onchange="handleFilterChange()">
+                <option value="all">01/12/2026 – 07/12/2026</option>
+                <option value="today">Hôm nay (07/12/2026)</option>
+                <option value="3days">3 ngày gần nhất</option>
+              </select>
+            </div>
+
+            <div class="filter-select-wrap" id="customerWrap">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.75"/></svg>
+              <select class="filter-select" id="customerFilter" onchange="handleFilterChange()">
+                <option value="all">Khách hàng: Tất cả</option>
+              </select>
+            </div>
+
+            <div class="filter-select-wrap" id="statusWrap">
+              <select class="filter-select" id="statusFilter" onchange="handleFilterChange()">
+                <option value="all">Trạng thái: Tất cả</option>
+                <option value="Chưa thanh toán">Chưa thanh toán</option>
+                <option value="Đã thanh toán">Đã thanh toán</option>
+              </select>
+            </div>
+
+            <button class="btn btn-ghost" onclick="resetFilters()" style="white-space:nowrap;">Đặt lại</button>
+          </div>
+        </section>
+
+        <!-- Unified Pure-White Data Table Surface -->
+        <section class="table-surface">
+
+          <!-- Paginated Sales Orders Table -->
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã phiếu</th>
+                  <th>Tên khách hàng</th>
+                  <th>Ngày bán</th>
+                  <th class="num">Tổng số lượng</th>
+                  <th class="num">Tổng tiền</th>
+                  <th class="center">Trạng thái phiếu</th>
+                  <th class="num">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="orderTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar">
+            <div class="pag-left">
+              <span id="pagSummary">Hiển thị 1–6 trên tổng 8 phiếu bán hàng</span>
+              <select class="pag-size" id="pageSizeSelect" onchange="handlePageSizeChange()">
+                <option value="6">6 dòng / trang</option>
+                <option value="8">8 dòng / trang</option>
+                <option value="10" selected>10 dòng / trang</option>
+              </select>
+            </div>
+            <div class="pag-controls" id="pagControls"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== UNIFIED APPLE SHEET: CREATE / UPDATE / VIEW DETAIL PHIẾU BÁN HÀNG ==================== -->
+  <div class="modal-backdrop" id="orderModal" onclick="backdropClose(event, 'orderModal')">
+    <div class="sheet" style="width: min(1300px, 94vw); max-width: 1300px; height: 97vh; max-height: 97vh;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title-row">
+            <h2 class="sheet-title" id="omTitle">Tạo mới phiếu bán hàng</h2>
+            <span class="code-badge tabular" id="omCodeBadge" style="display:none;"></span>
+            <span class="status-pill status-active" id="omStatusBadge" style="display:none;"></span>
+          </div>
+          <p class="sheet-subtitle" id="omSubtitle">Chọn khách hàng, ngày bán và lấy hàng hoá từ tồn kho các chuyến xe</p>
+        </div>
+        <button class="close-circle" onclick="closeModal('orderModal')" title="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Apple Inset Grouped Form: Thông tin phiếu bán hàng -->
+        <div class="apple-group">
+          <div class="section-head" style="margin-bottom:12px;">
+            <h3 class="section-title">Thông tin phiếu bán hàng</h3>
+            <span class="section-note" id="omMetaNote"></span>
+          </div>
+
+          <!-- Editable Form (Create & Update when Chưa thanh toán) -->
+          <div class="form-grid-4" id="omFormEditable" style="grid-template-columns: 1fr 1fr;">
+            <div class="field" id="omCodeField" style="display:none;">
+              <label>Mã phiếu</label>
+              <input class="input tabular" id="omCodeDisplay" type="text" readonly disabled style="background: var(--bg-soft); color: var(--ocean); font-weight: 600; cursor: not-allowed;" />
+            </div>
+            <div class="field">
+              <label>Tên khách hàng <span class="req">*</span></label>
+              <select class="select" id="omCustomer"></select>
+            </div>
+            <div class="field">
+              <label>Ngày bán <span class="req">*</span></label>
+              <input class="input tabular" id="omDate" type="date" value="2026-12-07" />
+            </div>
+          </div>
+
+          <!-- Read-only View (Đã thanh toán / View Detail) -->
+          <div class="info-grid" id="omFormReadonly" style="display:none;"></div>
+        </div>
+
+        <!-- Ghi chú (đổi chỗ lên trên Danh sách hàng hoá) -->
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="omNote">Ghi chú</label>
+          <textarea id="omNote" class="input" rows="2" placeholder="Nhập ghi chú cho phiếu bán hàng (nếu có)..." style="height: auto; padding: 10px 12px; resize: vertical;"></textarea>
+        </div>
+
+        <!-- Danh sách hàng hoá trong phiếu -->
+        <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
+          <div class="section-head sticky-goods-head">
+            <h3 class="section-title" id="omGoodsHeading">Danh sách hàng hoá (0 mặt hàng)</h3>
+            <button type="button" class="btn btn-soft-ocean btn-sm" id="omAddGoodsBtn" onclick="openTripGoodsPicker()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              Thêm hàng hoá
+            </button>
+          </div>
+
+          <div class="sheet-table-wrap fixed-list-frame" style="flex:1; min-height:150px; max-height:100%;">
+            <table class="sheet-table" style="min-width: 880px;">
+              <thead>
+                <tr>
+                  <th style="width: 86px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Mã hàng</th>
+                  <th style="width: 184px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Tên hàng</th>
+                  <th style="width: 132px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Mã chuyến xe</th>
+                  <th style="width: 210px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Mã / Tên nhà cung cấp</th>
+                  <th class="num" style="width: 110px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Số lượng</th>
+                  <th class="num" style="width: 118px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Đơn giá (₫)</th>
+                  <th class="num" style="width: 130px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;">Thành tiền</th>
+                  <th class="center" id="omDelColHead" style="width: 42px; position: sticky; top: 0; background: var(--bg-white); z-index: 2;"></th>
+                </tr>
+              </thead>
+              <tbody id="omGoodsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tổng tiền phiếu bán hàng (đặt xuống dưới Danh sách hàng hoá) -->
+        <div class="summary-strip" id="omSummaryStrip" style="display: flex; justify-content: flex-end; gap: 36px; margin-top: auto; flex-shrink: 0;"></div>
+      </div>
+
+      <div class="sheet-footer">
+        <span class="sheet-footer-note" id="omFooterNote">Số lượng bán sẽ tự động khấu trừ vào tồn kho của chuyến xe tương ứng</span>
+        <div class="sheet-footer-actions" id="omFooterActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SUB-POPUP: CHỌN HÀNG HOÁ TỪ CÁC CHUYẾN XE ==================== -->
+  <div class="modal-backdrop sub-layer" id="pickerModal" onclick="backdropClose(event, 'pickerModal')">
+    <div class="sheet picker-sheet" style="width: min(1300px, 94vw); max-width: 1300px; height: 97vh; max-height: 97vh;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title-row">
+            <h2 class="sheet-title" style="font-size:19px;">Chọn hàng hoá từ các chuyến xe</h2>
+          </div>
+          <p class="sheet-subtitle">Lọc theo mã chuyến xe, mã hàng hoặc tên hàng — tick chọn và nhập số lượng muốn mua</p>
+        </div>
+        <button class="close-circle" onclick="closeModal('pickerModal')" title="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body" style="gap:16px;">
+        <!-- Picker Filter Toolbar (Mã chuyến xe + Mã hàng / Tên hàng) -->
+        <div class="picker-toolbar">
+          <div class="search-box" id="pkTripWrap" style="min-width:210px; max-width:250px;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.5" cy="18.5" r="2" stroke="currentColor" stroke-width="1.7"/><circle cx="18.5" cy="18.5" r="2" stroke="currentColor" stroke-width="1.7"/></svg>
+            <input id="pkTripFilter" type="text" placeholder="Nhập mã chuyến xe..." oninput="renderPickerTable()" />
+          </div>
+
+          <div class="search-box" style="min-width:280px;">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="pkSearchInput" type="text" placeholder="Tìm theo mã hàng hoặc tên hàng hoá..." oninput="renderPickerTable()" />
+          </div>
+
+          <button type="button" class="btn btn-neutral btn-sm" id="pkOnlyCheckedBtn" onclick="togglePickerOnlyChecked()" style="height:38px;">Chỉ hiện đã chọn (0)</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetPickerFilters()">Đặt lại</button>
+        </div>
+
+        <!-- Picker Table (10 columns) -->
+        <div class="sheet-table-wrap fixed-list-frame">
+          <table class="sheet-table" style="min-width: 980px;">
+            <thead>
+              <tr>
+                <th class="center" style="width: 48px;"><input type="checkbox" id="pkSelectAll" class="apple-check" title="Chọn tất cả" onchange="toggleSelectAllPicker(this.checked)" /></th>
+                <th style="width: 86px;">Ngày</th>
+                <th style="width: 134px;">Mã chuyến xe</th>
+                <th style="width: 200px;">Nhà cung cấp</th>
+                <th style="width: 78px;">Mã hàng</th>
+                <th style="width: 166px;">Tên hàng</th>
+                <th class="center" style="width: 72px;">Đơn vị</th>
+                <th class="num" style="width: 96px;">SL còn lại</th>
+                <th class="num" style="width: 96px;">Đơn giá</th>
+                <th class="num" style="width: 120px;">SL muốn mua</th>
+              </tr>
+            </thead>
+            <tbody id="pkTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Tổng tiền tạm tính -->
+        <div class="summary-strip" id="pkSummaryStrip">
+          <div class="sum-item">
+            <span class="sum-k">Đã chọn</span>
+            <span class="sum-v tabular">0 mặt hàng</span>
+          </div>
+          <div class="sum-item">
+            <span class="sum-k">Tổng số lượng mua</span>
+            <span class="sum-v tabular">0</span>
+          </div>
+          <div class="sum-item right">
+            <span class="sum-k">Tổng tiền</span>
+            <span class="sum-v big tabular">0 ₫</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span class="sheet-footer-note" id="pkSelectionSummary">Chưa chọn mặt hàng nào</span>
+        <div class="sheet-footer-actions">
+          <button class="btn btn-neutral" onclick="closeModal('pickerModal')">Huỷ</button>
+          <button class="btn btn-primary" onclick="confirmPickerSelection()">Thêm hàng hoá đã chọn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <a class="mob-tab" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 8h3l2 3v5h-5V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Chuyến xe</span>
+    </a>
+    <a class="mob-tab active" href="phieu-ban-hang.html">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Bán hàng</span>
+    </a>
+    <a class="mob-tab" href="phieu-thanh-toan.html?tab=payment">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Thanh toán</span>
+    </a>
+    <a class="mob-tab" href="phieu-thanh-toan.html?tab=deposit">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Đặt cọc</span>
+    </a>
+    <a class="mob-tab" href="phieu-thanh-toan.html?tab=disburse">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Phiếu chi</span>
+    </a>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="toastMsg">Đã lưu</span>
+  </div>
+
+  <script src="asa-seed.js"></script>
+  <script>
+    // ================= MASTER DATA =================
+    const CUSTOMERS = [
+      { name: "Siêu thị Thực phẩm Sạch GreenMart", phone: "0903 418 290 · Q.1, TP.HCM" },
+      { name: "Chuỗi Cửa hàng Trái cây Minh Tâm", phone: "0918 772 104 · Bình Thạnh" },
+      { name: "Nhà phân phối Nông sản Hoàng Gia", phone: "0982 311 456 · Thủ Đức" },
+      { name: "Chợ đầu mối Bình Điền — Sạp A14", phone: "0909 551 823 · Q.8, TP.HCM" },
+      { name: "Công ty TNHH Bếp Việt Catering", phone: "0934 609 112 · Tân Bình" },
+      { name: "Hệ thống FreshFarm Organic", phone: "0977 204 889 · Q.7, TP.HCM" }
+    ];
+
+    // Available inventory items pulled from active Trips (Chuyến xe)
+    const TRIP_INVENTORY = [
+      { key: "t1-1", date: "07/12/2026", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", itemCode: "HH-001", itemName: "Bơ sáp Booth loại 1", remaining: 380, price: 54000 },
+      { key: "t1-2", date: "07/12/2026", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", itemCode: "HH-008", itemName: "Sầu riêng Ri6 cơm vàng", remaining: 210, price: 85000 },
+      { key: "t1-3", date: "07/12/2026", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", itemCode: "HH-014", itemName: "Chanh dây xuất khẩu", remaining: 250, price: 22000 },
+      { key: "t2-1", date: "07/12/2026", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", itemCode: "HH-005", itemName: "Xoài cát Hoà Lộc loại 1", remaining: 1050, price: 58000 },
+      { key: "t2-2", date: "07/12/2026", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", itemCode: "HH-012", itemName: "Thanh long ruột đỏ loại A", remaining: 1400, price: 34000 },
+      { key: "t5-1", date: "06/12/2026", tripCode: "CX-20261206-07", supplierCode: "NCC-05", supplierName: "Vựa Rau củ Sạch Bảo Lộc", itemCode: "HH-022", itemName: "Cà chua Beef Đà Lạt", remaining: 4200, price: 31000 },
+      { key: "t5-2", date: "06/12/2026", tripCode: "CX-20261206-07", supplierCode: "NCC-05", supplierName: "Vựa Rau củ Sạch Bảo Lộc", itemCode: "HH-014", itemName: "Chanh dây xuất khẩu", remaining: 3200, price: 21500 },
+      { key: "t8-1", date: "03/12/2026", tripCode: "CX-20261203-04", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", itemCode: "HH-005", itemName: "Xoài cát Hoà Lộc loại 1", remaining: 600, price: 56000 }
+    ];
+
+    // ================= INITIAL REALISTIC SALES ORDERS =================
+    let orders = [
+      {
+        id: 1,
+        code: "PBH-20261207-01",
+        status: "Chưa thanh toán",
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        customerSub: "0903 418 290 · Q.1, TP.HCM",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        creator: "Nguyễn Văn An",
+        items: [
+          { itemCode: "HH-001", itemName: "Bơ sáp Booth loại 1", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 450, trash: 5, discarded: 2, price: 54000 },
+          { itemCode: "HH-008", itemName: "Sầu riêng Ri6 cơm vàng", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 320, trash: 4, discarded: 0, price: 85000 },
+          { itemCode: "HH-014", itemName: "Chanh dây xuất khẩu", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 500, trash: 6, discarded: 3, price: 22000 }
+        ]
+      },
+      {
+        id: 2,
+        code: "PBH-20261207-02",
+        status: "Chưa thanh toán",
+        customer: "Chuỗi Cửa hàng Trái cây Minh Tâm",
+        customerSub: "0918 772 104 · Bình Thạnh",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        creator: "Nguyễn Văn An",
+        items: [
+          { itemCode: "HH-005", itemName: "Xoài cát Hoà Lộc loại 1", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", qty: 800, price: 58000 },
+          { itemCode: "HH-012", itemName: "Thanh long ruột đỏ loại A", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", qty: 950, price: 34000 }
+        ]
+      },
+      {
+        id: 3,
+        code: "PBH-20261206-05",
+        status: "Đã thanh toán",
+        customer: "Nhà phân phối Nông sản Hoàng Gia",
+        customerSub: "0982 311 456 · Thủ Đức",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        creator: "Trần Minh Quân",
+        items: [
+          { itemCode: "HH-008", itemName: "Sầu riêng Ri6 cơm vàng", tripCode: "CX-20261206-09", supplierCode: "NCC-03", supplierName: "Trang trại Trái cây Phương Nam", qty: 1100, price: 84000 },
+          { itemCode: "HH-012", itemName: "Thanh long ruột đỏ loại A", tripCode: "CX-20261206-09", supplierCode: "NCC-03", supplierName: "Trang trại Trái cây Phương Nam", qty: 1500, price: 33000 }
+        ]
+      },
+      {
+        id: 4,
+        code: "PBH-20261206-04",
+        status: "Đã thanh toán",
+        customer: "Chợ đầu mối Bình Điền — Sạp A14",
+        customerSub: "0909 551 823 · Q.8, TP.HCM",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        creator: "Lê Thu Hà",
+        items: [
+          { itemCode: "HH-019", itemName: "Tôm thẻ chân trắng size 40", tripCode: "CX-20261206-08", supplierCode: "NCC-04", supplierName: "Kho lạnh Thuỷ sản Cửu Long", qty: 1200, price: 158000 }
+        ]
+      },
+      {
+        id: 5,
+        code: "PBH-20261205-08",
+        status: "Chưa thanh toán",
+        customer: "Công ty TNHH Bếp Việt Catering",
+        customerSub: "0934 609 112 · Tân Bình",
+        date: "2026-12-05",
+        dateLabel: "05/12/2026",
+        creator: "Nguyễn Văn An",
+        items: [
+          { itemCode: "HH-001", itemName: "Bơ sáp Booth loại 1", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 350, price: 53000 },
+          { itemCode: "HH-005", itemName: "Xoài cát Hoà Lộc loại 1", tripCode: "CX-20261203-04", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", qty: 620, price: 56000 }
+        ]
+      },
+      {
+        id: 6,
+        code: "PBH-20261205-07",
+        status: "Đã thanh toán",
+        customer: "Hệ thống FreshFarm Organic",
+        customerSub: "0977 204 889 · Q.7, TP.HCM",
+        date: "2026-12-05",
+        dateLabel: "05/12/2026",
+        creator: "Trần Minh Quân",
+        items: [
+          { itemCode: "HH-019", itemName: "Tôm thẻ chân trắng size 40", tripCode: "CX-20261205-12", supplierCode: "NCC-06", supplierName: "Công ty Thực phẩm Đại Dương", qty: 900, price: 160000 }
+        ]
+      },
+      {
+        id: 7,
+        code: "PBH-20261204-03",
+        status: "Đã thanh toán",
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        customerSub: "0903 418 290 · Q.1, TP.HCM",
+        date: "2026-12-04",
+        dateLabel: "04/12/2026",
+        creator: "Nguyễn Văn An",
+        items: [
+          { itemCode: "HH-001", itemName: "Bơ sáp Booth loại 1", tripCode: "CX-20261204-06", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 1100, price: 52000 },
+          { itemCode: "HH-022", itemName: "Cà chua Beef Đà Lạt", tripCode: "CX-20261204-06", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 1050, price: 30000 }
+        ]
+      },
+      {
+        id: 8,
+        code: "PBH-20261204-02",
+        status: "Chưa thanh toán",
+        customer: "Chuỗi Cửa hàng Trái cây Minh Tâm",
+        customerSub: "0918 772 104 · Bình Thạnh",
+        date: "2026-12-04",
+        dateLabel: "04/12/2026",
+        creator: "Trần Minh Quân",
+        items: [
+          { itemCode: "HH-005", itemName: "Xoài cát Hoà Lộc loại 1", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", qty: 850, price: 58000 }
+        ]
+      },
+      {
+        id: 9,
+        code: "PBH-20261203-09",
+        status: "Đã thanh toán",
+        customer: "Nhà phân phối Nông sản Hoàng Gia",
+        customerSub: "0982 311 456 · Thủ Đức",
+        date: "2026-12-03",
+        dateLabel: "03/12/2026",
+        creator: "Lê Thu Hà",
+        items: [
+          { itemCode: "HH-012", itemName: "Thanh long ruột đỏ loại A", tripCode: "CX-20261207-02", supplierCode: "NCC-02", supplierName: "Công ty Nông sản Minh Phát", qty: 1400, price: 34000 },
+          { itemCode: "HH-014", itemName: "Chanh dây xuất khẩu", tripCode: "CX-20261206-07", supplierCode: "NCC-05", supplierName: "Vựa Rau củ Sạch Bảo Lộc", qty: 600, price: 21500 }
+        ]
+      },
+      {
+        id: 10,
+        code: "PBH-20261203-04",
+        status: "Chưa thanh toán",
+        customer: "Chợ đầu mối Bình Điền — Sạp A14",
+        customerSub: "0909 551 823 · Q.8, TP.HCM",
+        date: "2026-12-03",
+        dateLabel: "03/12/2026",
+        creator: "Nguyễn Văn An",
+        items: [
+          { itemCode: "HH-008", itemName: "Sầu riêng Ri6 cơm vàng", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 720, price: 85000 }
+        ]
+      },
+      {
+        id: 11,
+        code: "PBH-20261202-11",
+        status: "Đã thanh toán",
+        customer: "Công ty TNHH Bếp Việt Catering",
+        customerSub: "0934 609 112 · Tân Bình",
+        date: "2026-12-02",
+        dateLabel: "02/12/2026",
+        creator: "Trần Minh Quân",
+        items: [
+          { itemCode: "HH-022", itemName: "Cà chua Beef Đà Lạt", tripCode: "CX-20261206-07", supplierCode: "NCC-05", supplierName: "Vựa Rau củ Sạch Bảo Lộc", qty: 1600, price: 31000 }
+        ]
+      },
+      {
+        id: 12,
+        code: "PBH-20261201-06",
+        status: "Đã thanh toán",
+        customer: "Hệ thống FreshFarm Organic",
+        customerSub: "0977 204 889 · Q.7, TP.HCM",
+        date: "2026-12-01",
+        dateLabel: "01/12/2026",
+        creator: "Lê Thu Hà",
+        items: [
+          { itemCode: "HH-001", itemName: "Bơ sáp Booth loại 1", tripCode: "CX-20261207-01", supplierCode: "NCC-01", supplierName: "HTX Nông sản Xanh Đà Lạt", qty: 950, price: 54000 }
+        ]
+      }
+    ];
+
+    // ================= STATE =================
+    let currentPage = 1;
+    let pageSize = 10;
+    let orderModalMode = "create"; // 'create' | 'update' | 'view'
+    let activeOrderId = null;
+    let draftItems = [];
+    // Picker state: { [inventoryKey]: { checked: boolean, buyQty: number } }
+    let pickerState = {};
+
+    // ================= HELPERS =================
+    const fmtNum = n => new Intl.NumberFormat("vi-VN").format(Math.round(n || 0));
+    const fmtMoney = n => `${fmtNum(n)} ₫`;
+    const fmtDateDisplay = iso => {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    };
+
+    function calcOrderTotals(o) {
+      let totalQty = 0, totalMoney = 0;
+      for (const it of o.items) {
+        totalQty += Number(it.qty) || 0;
+        totalMoney += (Number(it.qty) || 0) * (Number(it.price) || 0);
+      }
+      return { totalQty, totalMoney };
+    }
+
+    function statusClass(st) {
+      return st === "Đã thanh toán" ? "status-done" : "status-active";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ================= INIT =================
+    function initOptions() {
+      document.getElementById("customerFilter").innerHTML =
+        `<option value="all">Khách hàng: Tất cả</option>` +
+        CUSTOMERS.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+      document.getElementById("omCustomer").innerHTML =
+        `<option value="">-- Chọn khách hàng --</option>` +
+        CUSTOMERS.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+
+      // pkTripFilter là ô nhập tay mã chuyến xe
+    }
+
+    function getFilteredOrders() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const dateF = document.getElementById("dateFilter").value;
+      const custF = document.getElementById("customerFilter").value;
+      const stF = document.getElementById("statusFilter").value;
+
+      document.getElementById("dateWrap").classList.toggle("active-filter", dateF !== "all");
+      document.getElementById("customerWrap").classList.toggle("active-filter", custF !== "all");
+      document.getElementById("statusWrap").classList.toggle("active-filter", stF !== "all");
+
+      return orders.filter(o => {
+        if (q) {
+          const hay = `${o.code} ${o.customer} ${o.customerSub}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (dateF === "today" && o.date !== "2026-12-07") return false;
+        if (dateF === "3days" && o.date < "2026-12-05") return false;
+        if (custF !== "all" && o.customer !== custF) return false;
+        if (stF !== "all" && o.status !== stF) return false;
+        return true;
+      });
+    }
+
+    function handleFilterChange() { currentPage = 1; renderAll(); }
+    function handlePageSizeChange() { pageSize = Number(document.getElementById("pageSizeSelect").value); currentPage = 1; renderAll(); }
+    function quickFilterStatus(st) {
+      document.getElementById("statusFilter").value = st;
+      handleFilterChange();
+    }
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("dateFilter").value = "all";
+      document.getElementById("customerFilter").value = "all";
+      document.getElementById("statusFilter").value = "all";
+      currentPage = 1;
+      renderAll();
+      showToast("Đã đặt lại bộ lọc");
+    }
+
+    // ================= RENDER METRICS & MAIN TABLE =================
+    function renderMetrics(list) {
+      let sumMoney = 0, sumPaidMoney = 0, sumQty = 0, cntPaid = 0, cntUnpaid = 0;
+      for (const o of list) {
+        const s = calcOrderTotals(o);
+        sumMoney += s.totalMoney;
+        sumQty += s.totalQty;
+        if (o.status === "Đã thanh toán") { cntPaid++; sumPaidMoney += s.totalMoney; }
+        else cntUnpaid++;
+      }
+      const paidPct = sumMoney > 0 ? Math.round((sumPaidMoney / sumMoney) * 100) : 0;
+
+      const el = document.getElementById("metricsGrid");
+      if (!el) return;
+      el.innerHTML = "";
+    }
+
+    function renderAll() {
+      const filtered = getFilteredOrders();
+      renderMetrics(filtered);
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(start, start + pageSize);
+
+      const tbody = document.getElementById("orderTableBody");
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Không tìm thấy phiếu bán hàng phù hợp.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageItems.map(o => {
+          const s = calcOrderTotals(o);
+          const isPaid = o.status === "Đã thanh toán";
+          return `
+            <tr onclick="openOrderModal('${isPaid ? "view" : "update"}', ${o.id})">
+              <td>
+                <div class="cell-code tabular">${o.code}</div>
+                <div class="cell-sub">${o.creator}</div>
+              </td>
+              <td>
+                <div class="cell-primary">${o.customer}</div>
+                <div class="cell-sub">${o.customerSub}</div>
+              </td>
+              <td class="tabular" style="font-weight:500;">${o.dateLabel}</td>
+              <td class="num tabular" style="font-weight:600;">${fmtNum(s.totalQty)}</td>
+              <td class="num"><span class="cell-money tabular">${fmtMoney(s.totalMoney)}</span></td>
+              <td class="center"><span class="status-pill ${statusClass(o.status)}">${o.status}</span></td>
+              <td class="num" onclick="event.stopPropagation()">
+                <div class="row-actions">
+                  ${isPaid
+                    ? `<button class="icon-btn" style="background:var(--ocean-tint);color:var(--ocean);" onclick="openOrderModal('view', ${o.id})" title="Xem chi tiết phiếu bán hàng">
+                         <svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/></svg>
+                       </button>`
+                    : `<button class="icon-btn" onclick="openOrderModal('update', ${o.id})" title="Chỉnh sửa phiếu bán hàng">
+                         <svg viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                       </button>`
+                  }
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const endIdx = Math.min(start + pageItems.length, filtered.length);
+      document.getElementById("pagSummary").textContent = filtered.length
+        ? `Hiển thị ${start + 1} – ${endIdx} trên tổng ${filtered.length} phiếu bán hàng`
+        : `Hiển thị 0 phiếu bán hàng`;
+
+      let pagHtml = `<button class="pag-btn" ${currentPage <= 1 ? "disabled" : ""} onclick="goPage(${currentPage - 1})">‹</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        pagHtml += `<button class="pag-btn ${p === currentPage ? "active" : ""}" onclick="goPage(${p})">${p}</button>`;
+      }
+      pagHtml += `<button class="pag-btn" ${currentPage >= totalPages ? "disabled" : ""} onclick="goPage(${currentPage + 1})">›</button>`;
+      document.getElementById("pagControls").innerHTML = pagHtml;
+    }
+
+    function goPage(p) { currentPage = p; renderAll(); }
+
+    // ================= MODAL CONTROLS =================
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // ================= ORDER MODAL (CREATE / UPDATE / VIEW DETAIL) =================
+    function openOrderModal(mode, orderId = null) {
+      orderModalMode = mode;
+      activeOrderId = orderId;
+      const isView = mode === "view";
+      const isEdit = mode === "update";
+
+      document.getElementById("omTitle").textContent =
+        isView ? "Chi tiết phiếu bán hàng" : (isEdit ? "Chỉnh sửa phiếu bán hàng" : "Tạo mới phiếu bán hàng");
+      document.getElementById("omSubtitle").textContent =
+        isView ? "Phiếu bán hàng đã thanh toán · Chế độ chỉ xem thông tin và danh sách hàng hoá"
+               : "Khai báo thông tin khách hàng, ngày bán và chọn hàng hoá từ các chuyến xe";
+
+      const codeBadge = document.getElementById("omCodeBadge");
+      const statusBadge = document.getElementById("omStatusBadge");
+
+      if (mode === "create") {
+        codeBadge.style.display = "none";
+        statusBadge.style.display = "none";
+        document.getElementById("omCodeField").style.display = "none";
+        document.getElementById("omFormEditable").style.gridTemplateColumns = "1fr 1fr";
+        document.getElementById("omCustomer").value = "";
+        document.getElementById("omDate").value = "2026-12-07";
+        document.getElementById("omNote").value = "";
+        document.getElementById("omNote").disabled = false;
+        document.getElementById("omMetaNote").textContent = `Người lập: ${typeof getAsaCurrentUser === "function" ? getAsaCurrentUser() : "Nguyễn Văn An"}`;
+        draftItems = [];
+      } else {
+        const o = orders.find(x => x.id === orderId);
+        if (!o) return;
+        document.getElementById("omNote").value = o.note || "";
+        document.getElementById("omNote").disabled = isView;
+        codeBadge.style.display = isView ? "inline-flex" : "none";
+        codeBadge.textContent = o.code;
+        statusBadge.style.display = "inline-flex";
+        statusBadge.textContent = o.status;
+        statusBadge.className = `status-pill ${statusClass(o.status)}`;
+        document.getElementById("omMetaNote").textContent = `Người lập: ${o.creator}`;
+
+        document.getElementById("omCodeField").style.display = isEdit ? "block" : "none";
+        document.getElementById("omCodeDisplay").value = o.code;
+        document.getElementById("omFormEditable").style.gridTemplateColumns = isEdit ? "1fr 1.4fr 1fr" : "1fr 1fr";
+        document.getElementById("omCustomer").value = o.customer;
+        document.getElementById("omDate").value = o.date;
+        draftItems = o.items.map(it => ({ ...it }));
+
+        document.getElementById("omFormReadonly").innerHTML = `
+          <div><div class="info-item-label">Mã phiếu</div><div class="info-item-val ocean tabular">${o.code}</div></div>
+          <div><div class="info-item-label">Trạng thái phiếu</div><div><span class="status-pill ${statusClass(o.status)}">${o.status}</span></div></div>
+          <div><div class="info-item-label">Tên khách hàng</div><div class="info-item-val">${o.customer}</div></div>
+          <div><div class="info-item-label">Ngày bán</div><div class="info-item-val tabular">${o.dateLabel}</div></div>
+        `;
+      }
+
+      document.getElementById("omFormEditable").style.display = isView ? "none" : "grid";
+      document.getElementById("omFormReadonly").style.display = isView ? "grid" : "none";
+      document.getElementById("omAddGoodsBtn").style.display = isView ? "none" : "inline-flex";
+      document.getElementById("omDelColHead").style.display = isView ? "none" : "table-cell";
+
+      const footNote = document.getElementById("omFooterNote");
+      const footAct = document.getElementById("omFooterActions");
+      if (isView) {
+        footNote.textContent = "Phiếu bán hàng đã thanh toán · Chế độ chỉ xem";
+        footAct.innerHTML = `<button class="btn btn-primary" onclick="closeModal('orderModal')">Đóng</button>`;
+      } else {
+        footNote.textContent = "Số lượng bán sẽ tự động khấu trừ vào tồn kho của chuyến xe tương ứng";
+        footAct.innerHTML = `
+          <button class="btn btn-neutral" onclick="closeModal('orderModal')">Huỷ bỏ</button>
+          <button class="btn btn-primary" onclick="saveOrder()">${isEdit ? "Lưu thay đổi" : "Lưu & Tạo phiếu bán"}</button>
+        `;
+      }
+
+      renderOrderGoods();
+      document.getElementById("orderModal").classList.add("open");
+    }
+
+    function syncOrderCodeBtn() {
+      const inp = document.getElementById("omCode");
+      const btn = document.getElementById("omGenBtn");
+      if (inp && btn) btn.style.display = inp.value.trim().length > 0 ? "none" : "inline-flex";
+    }
+
+    function generateOrderCode() {
+      const nextNum = String(orders.length + 1).padStart(2, "0");
+      return `PBH-20261207-${nextNum}`;
+    }
+
+    function renderOrderGoods() {
+      const isView = orderModalMode === "view";
+      document.getElementById("omGoodsHeading").textContent = `Danh sách hàng hoá (${draftItems.length} mặt hàng)`;
+      const tbody = document.getElementById("omGoodsBody");
+
+      if (draftItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isView ? 7 : 8}" style="text-align:center;color:var(--ink-muted);padding:28px;">Chưa có hàng hoá nào. Bấm <strong>"+ Thêm hàng hoá"</strong> để chọn từ các chuyến xe.</td></tr>`;
+      } else {
+        tbody.innerHTML = draftItems.map((it, idx) => {
+          const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          return `
+            <tr>
+              <td><strong style="color:var(--ocean)">${it.itemCode}</strong></td>
+              <td><strong>${it.itemName}</strong></td>
+              <td><span class="plate-pill tabular">${it.tripCode}</span></td>
+              <td>
+                <div style="font-weight:500;color:var(--ink-primary);">${it.supplierCode} · ${it.supplierName}</div>
+              </td>
+              <td class="num">
+                ${isView
+                  ? `<strong class="tabular">${fmtNum(it.qty)}</strong>`
+                  : `<input class="cell-input num" type="number" min="1" ${it.maxQty ? `max="${it.maxQty}"` : ""} value="${it.qty}" oninput="onOrderItemInput(${idx}, 'qty', this.value, this)" />`
+                }
+              </td>
+              <td class="num">
+                ${isView
+                  ? `<span class="tabular">${fmtMoney(it.price)}</span>`
+                  : `<div class="apple-unit-wrap">
+                       <input class="cell-input num" type="number" min="0" step="1000" value="${it.price}" oninput="onOrderItemInput(${idx}, 'price', this.value)" />
+                       <span class="apple-unit">₫</span>
+                     </div>`
+                }
+              </td>
+              <td class="num"><strong id="omAmt_${idx}" class="tabular">${fmtMoney(amt)}</strong></td>
+              ${isView ? "" : `
+                <td class="center">
+                  <button type="button" class="icon-btn" onclick="removeOrderItem(${idx})" title="Xoá dòng hàng hoá">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                  </button>
+                </td>
+              `}
+            </tr>
+          `;
+        }).join("");
+      }
+      updateOrderSummary();
+    }
+
+    function onOrderItemInput(idx, field, val, inputEl) {
+      let num = Math.max(0, Number(val) || 0);
+      if (field === "qty" && draftItems[idx].maxQty) {
+        num = Math.min(num, Number(draftItems[idx].maxQty));
+        if (inputEl) inputEl.value = num;
+      }
+      draftItems[idx][field] = num;
+      const it = draftItems[idx];
+      const amtEl = document.getElementById(`omAmt_${idx}`);
+      if (amtEl) amtEl.textContent = fmtMoney(it.qty * it.price);
+      updateOrderSummary();
+    }
+
+    function removeOrderItem(idx) {
+      draftItems.splice(idx, 1);
+      renderOrderGoods();
+    }
+
+    function updateOrderSummary() {
+      let qty = 0, money = 0;
+      for (const it of draftItems) {
+        qty += Number(it.qty) || 0;
+        money += (Number(it.qty) || 0) * (Number(it.price) || 0);
+      }
+      document.getElementById("omSummaryStrip").innerHTML = `
+        <div class="sum-item right" style="flex: 0 0 auto;">
+          <span class="sum-k">Tổng số lượng bán</span>
+          <span class="sum-v tabular">${fmtNum(qty)}</span>
+          <span class="sum-sub">Từ ${new Set(draftItems.map(i => i.tripCode)).size} chuyến xe</span>
+        </div>
+        <div class="sum-item right" style="flex: 0 0 auto;">
+          <span class="sum-k">Tổng tiền phiếu bán hàng</span>
+          <span class="sum-v big tabular">${fmtMoney(money)}</span>
+          <span class="sum-sub">Tự động tính = Σ (Số lượng × Đơn giá)</span>
+        </div>
+      `;
+    }
+
+    function saveOrder() {
+      const customer = document.getElementById("omCustomer").value;
+      const date = document.getElementById("omDate").value;
+      const note = document.getElementById("omNote").value.trim();
+      if (!customer) {
+        showToast("Vui lòng chọn khách hàng");
+        return;
+      }
+      if (!date || draftItems.length === 0) {
+        showToast("Vui lòng nhập ngày bán và chọn ít nhất 1 mặt hàng");
+        return;
+      }
+      const custObj = CUSTOMERS.find(c => c.name === customer) || { phone: "" };
+
+      if (orderModalMode === "create") {
+        const code = generateOrderCode();
+        for (const it of draftItems) {
+          const inv = TRIP_INVENTORY.find(x => x.tripCode === it.tripCode && x.itemCode === it.itemCode);
+          if (inv) inv.remaining = Math.max(0, inv.remaining - (Number(it.qty) || 0));
+        }
+        orders.unshift({
+          id: Date.now(),
+          code,
+          status: "Chưa thanh toán",
+          customer,
+          customerSub: custObj.phone,
+          date,
+          dateLabel: fmtDateDisplay(date),
+          note,
+          creator: typeof getAsaCurrentUser === "function" ? getAsaCurrentUser() : "Nguyễn Văn An",
+          items: draftItems.map(it => ({ ...it }))
+        });
+        showToast(`Đã tạo mới phiếu bán hàng ${code}`);
+      } else {
+        const o = orders.find(x => x.id === activeOrderId);
+        if (o) {
+          o.customer = customer;
+          o.customerSub = custObj.phone;
+          o.date = date;
+          o.dateLabel = fmtDateDisplay(date);
+          o.note = note;
+          o.items = draftItems.map(it => ({ ...it }));
+          showToast(`Đã cập nhật phiếu bán hàng ${o.code}`);
+        }
+      }
+      closeModal("orderModal");
+      persistOrdersAndDeductTrips(orderModalMode === "create" ? draftItems : []);
+      renderAll();
+    }
+
+    // ================= SUB-POPUP: CHỌN HÀNG HOÁ TỪ CÁC CHUYẾN XE =================
+    let pickerOnlyChecked = false;
+
+    function openTripGoodsPicker() {
+      pickerState = {};
+      pickerOnlyChecked = false;
+      for (const inv of TRIP_INVENTORY) {
+        pickerState[inv.key] = { checked: false, buyQty: 0 };
+      }
+      document.getElementById("pkTripFilter").value = "";
+      document.getElementById("pkSearchInput").value = "";
+      renderPickerTable();
+      document.getElementById("pickerModal").classList.add("open");
+    }
+
+    function togglePickerOnlyChecked() {
+      pickerOnlyChecked = !pickerOnlyChecked;
+      renderPickerTable();
+    }
+
+    function resetPickerFilters() {
+      pickerOnlyChecked = false;
+      document.getElementById("pkTripFilter").value = "";
+      document.getElementById("pkSearchInput").value = "";
+      renderPickerTable();
+    }
+
+    function getFilteredPickerInventory() {
+      const tripF = document.getElementById("pkTripFilter").value.trim().toLowerCase();
+      const q = document.getElementById("pkSearchInput").value.trim().toLowerCase();
+      return TRIP_INVENTORY.filter(inv => {
+        if (pickerOnlyChecked && !pickerState[inv.key]?.checked) return false;
+        if (tripF && !inv.tripCode.toLowerCase().includes(tripF)) return false;
+        if (q) {
+          const hay = `${inv.itemCode} ${inv.itemName} ${inv.tripCode} ${inv.supplierName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleSelectAllPicker(isChecked) {
+      const list = getFilteredPickerInventory();
+      for (const inv of list) {
+        if (!pickerState[inv.key]) pickerState[inv.key] = { checked: false, buyQty: 0 };
+        pickerState[inv.key].checked = isChecked;
+        if (isChecked && (!pickerState[inv.key].buyQty || pickerState[inv.key].buyQty <= 0)) {
+          pickerState[inv.key].buyQty = Math.min(100, inv.remaining);
+        }
+      }
+      renderPickerTable();
+    }
+
+    function renderPickerTable() {
+      const tripF = document.getElementById("pkTripFilter").value.trim().toLowerCase();
+      const wrap = document.getElementById("pkTripWrap");
+      if (wrap) wrap.classList.toggle("active-filter", tripF.length > 0);
+
+      const checkedCount = Object.values(pickerState).filter(s => s.checked).length;
+      const onlyBtn = document.getElementById("pkOnlyCheckedBtn");
+      if (onlyBtn) {
+        onlyBtn.textContent = pickerOnlyChecked ? `Hiện tất cả (${checkedCount} đã chọn)` : `Chỉ hiện đã chọn (${checkedCount})`;
+        onlyBtn.style.background = pickerOnlyChecked ? "var(--ocean-tint)" : "";
+        onlyBtn.style.color = pickerOnlyChecked ? "var(--ocean)" : "";
+      }
+
+      const list = getFilteredPickerInventory();
+      const selAll = document.getElementById("pkSelectAll");
+      if (selAll) {
+        selAll.checked = list.length > 0 && list.every(inv => pickerState[inv.key]?.checked);
+      }
+
+      const tbody = document.getElementById("pkTableBody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--ink-muted);padding:32px;">Không tìm thấy hàng hoá tồn kho phù hợp.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(inv => {
+          const st = pickerState[inv.key];
+          return `
+            <tr class="${st.checked ? "selected-row" : ""}">
+              <td class="center">
+                <input type="checkbox" class="apple-check" ${st.checked ? "checked" : ""} onchange="togglePickerRow('${inv.key}', this.checked)" />
+              </td>
+              <td class="tabular" style="color:var(--ink-secondary);">${inv.date}</td>
+              <td><span class="plate-pill tabular" style="color:var(--ocean);">${inv.tripCode}</span></td>
+              <td>
+                <div style="font-weight:500;">${inv.supplierCode} · ${inv.supplierName}</div>
+              </td>
+              <td><strong style="color:var(--ocean);">${inv.itemCode}</strong></td>
+              <td><strong>${inv.itemName}</strong></td>
+              <td class="center" style="color:var(--ink-secondary);">${inv.unit || "kg"}</td>
+              <td class="num tabular"><strong>${fmtNum(inv.remaining)}</strong></td>
+              <td class="num tabular">${fmtMoney(inv.price)}</td>
+              <td class="num">
+                <input class="cell-input num" type="number" min="0" max="${inv.remaining}" placeholder="0" value="${st.buyQty || ''}"
+                  oninput="onPickerQtyInput('${inv.key}', this.value, ${inv.remaining}, this)" />
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+      updatePickerSummary();
+    }
+
+    function togglePickerRow(key, isChecked) {
+      pickerState[key].checked = isChecked;
+      renderPickerTable();
+    }
+
+    function onPickerQtyInput(key, val, maxRemain, inputEl) {
+      let num = Math.max(0, Number(val) || 0);
+      if (num > maxRemain) {
+        num = maxRemain;
+        if (inputEl) inputEl.value = num;
+      }
+      pickerState[key].buyQty = num;
+      pickerState[key].checked = num > 0;
+      if (inputEl) {
+        const tr = inputEl.closest("tr");
+        if (tr) {
+          tr.classList.toggle("selected-row", num > 0);
+          const cb = tr.querySelector(".apple-check");
+          if (cb) cb.checked = num > 0;
+        }
+      }
+      const onlyBtn = document.getElementById("pkOnlyCheckedBtn");
+      if (onlyBtn) {
+        const checkedCount = Object.values(pickerState).filter(s => s.checked).length;
+        onlyBtn.textContent = `Chỉ hiện đã chọn (${checkedCount})`;
+      }
+      updatePickerSummary();
+    }
+
+    function onPickerExtraInput(key, field, val) {
+      const num = Math.max(0, Number(val) || 0);
+      pickerState[key][field] = num;
+      if (num > 0 && !pickerState[key].checked) {
+        pickerState[key].checked = true;
+        renderPickerTable();
+        return;
+      }
+      updatePickerSummary();
+    }
+
+    function updatePickerSummary() {
+      let cnt = 0, qty = 0, money = 0;
+      for (const inv of TRIP_INVENTORY) {
+        const st = pickerState[inv.key];
+        if (st && st.checked && st.buyQty > 0) {
+          cnt++;
+          qty += st.buyQty;
+          money += st.buyQty * inv.price;
+        }
+      }
+      const el = document.getElementById("pkSelectionSummary");
+      if (el) {
+        el.innerHTML = cnt > 0
+          ? `Đã chọn <strong>${cnt} mặt hàng</strong> · SL mua: <strong class="tabular">${fmtNum(qty)}</strong> · Tạm tính: <strong class="tabular">${fmtMoney(money)}</strong>`
+          : `Chưa chọn mặt hàng nào`;
+      }
+      const strip = document.getElementById("pkSummaryStrip");
+      if (strip) {
+        strip.innerHTML = `
+          <div class="sum-item">
+            <span class="sum-k">Đã chọn</span>
+            <span class="sum-v tabular">${cnt} mặt hàng</span>
+          </div>
+          <div class="sum-item">
+            <span class="sum-k">Tổng số lượng mua</span>
+            <span class="sum-v tabular">${fmtNum(qty)}</span>
+          </div>
+          <div class="sum-item right">
+            <span class="sum-k">Tổng tiền</span>
+            <span class="sum-v big tabular">${fmtMoney(money)}</span>
+          </div>
+        `;
+      }
+    }
+
+    function confirmPickerSelection() {
+      let added = 0;
+      let hasCheckedZero = false;
+      for (const inv of TRIP_INVENTORY) {
+        const st = pickerState[inv.key];
+        if (st && st.checked) {
+          if (st.buyQty > 0) {
+            draftItems.push({
+              itemCode: inv.itemCode,
+              itemName: inv.itemName,
+              tripCode: inv.tripCode,
+              supplierCode: inv.supplierCode,
+              supplierName: inv.supplierName,
+              qty: st.buyQty,
+              maxQty: inv.remaining,
+              price: inv.price
+            });
+            added++;
+          } else {
+            hasCheckedZero = true;
+          }
+        }
+      }
+      if (added === 0) {
+        showToast(hasCheckedZero
+          ? "Vui lòng nhập SL muốn mua (> 0) cho các mặt hàng đã chọn"
+          : "Vui lòng tick chọn ít nhất 1 mặt hàng muốn thêm");
+        return;
+      }
+      closeModal("pickerModal");
+      renderOrderGoods();
+      const frame = document.querySelector("#orderModal .fixed-list-frame");
+      if (frame) frame.scrollTop = frame.scrollHeight;
+      showToast(`Đã thêm ${added} mặt hàng từ chuyến xe vào phiếu bán`);
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sb = document.getElementById("appSidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      const next = typeof forceState === "boolean" ? forceState : !sb.classList.contains("open");
+      sb.classList.toggle("open", next);
+      bd.classList.toggle("open", next);
+    }
+
+    function loadOrdersAndInventoryStorage() {
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem("asa_orders_v1") || "null");
+        if (Array.isArray(savedOrders) && savedOrders.length > 0) {
+          orders = savedOrders;
+        } else {
+          if (Array.isArray(window._ASA_EXTRA_ORDERS)) {
+            const seen = new Set(orders.map(o => o.code));
+            for (const eo of window._ASA_EXTRA_ORDERS) if (!seen.has(eo.code)) orders.push(eo);
+          }
+          localStorage.setItem("asa_orders_v1", JSON.stringify(orders));
+        }
+        const savedTrips = JSON.parse(localStorage.getItem("asa_trips_v1") || "null");
+        if (Array.isArray(savedTrips) && savedTrips.length > 0) {
+          const rebuilt = [];
+          for (const t of savedTrips) {
+            for (const it of (t.items || [])) {
+              // Ẩn mặt hàng có cờ isWaste trên các màn hình ngoài Chuyến xe
+              if (it.isWaste || it.catalogCode === "RAC" || it.catalogCode === "RAC-HUY") continue;
+              const remain = Math.max(0, (Number(it.qty) || 0) - (Number(it.sold) || 0));
+              if (remain > 0) {
+                rebuilt.push({
+                  key: `${t.code}_${it.catalogCode}`,
+                  date: t.dateLabel ? t.dateLabel.split(" · ")[0] : (t.date || ""),
+                  tripCode: t.code,
+                  supplierCode: "NCC",
+                  supplierName: t.supplier,
+                  itemCode: it.catalogCode,
+                  itemName: it.name,
+                  unit: it.unit || "kg",
+                  remaining: remain,
+                  price: Number(it.price) || 0
+                });
+              }
+            }
+          }
+          if (rebuilt.length > 0) {
+            TRIP_INVENTORY.length = 0;
+            TRIP_INVENTORY.push(...rebuilt);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistOrdersAndDeductTrips(newlySoldItems) {
+      try {
+        localStorage.setItem("asa_orders_v1", JSON.stringify(orders));
+        if (newlySoldItems && newlySoldItems.length > 0) {
+          const savedTrips = JSON.parse(localStorage.getItem("asa_trips_v1") || "null");
+          if (Array.isArray(savedTrips)) {
+            for (const sold of newlySoldItems) {
+              const tr = savedTrips.find(x => x.code === sold.tripCode);
+              if (tr && Array.isArray(tr.items)) {
+                const it = tr.items.find(x => x.catalogCode === sold.itemCode);
+                if (it) it.sold = (Number(it.sold) || 0) + (Number(sold.qty) || 0);
+              }
+            }
+            localStorage.setItem("asa_trips_v1", JSON.stringify(savedTrips));
+            loadOrdersAndInventoryStorage();
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.onAsaUserChange = (name) => {
+      currentPage = 1;
+      renderAll();
+      showToast(`Đang xem phiếu bán hàng của: ${name}`);
+    };
+
+    // ================= BOOTSTRAP =================
+    loadOrdersAndInventoryStorage();
+    initOptions();
+    renderAll();
+  </script>
+  <script src="asa-shared.js"></script>
+</body>
+</html>

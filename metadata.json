@@ -1,0 +1,6 @@
+{
+  "name": "ASA Quang Dũng ERP",
+  "description": "Hệ thống quản lý chuyến xe nhập hàng, phiếu bán hàng và đối soát tài chính, đặt cọc cho doanh nghiệp phân phối nông sản và thực phẩm.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

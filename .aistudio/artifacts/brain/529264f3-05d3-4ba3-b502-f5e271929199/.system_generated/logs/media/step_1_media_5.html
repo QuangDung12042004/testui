@@ -1,0 +1,3596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ASA Quang Dũng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-canvas: #F5F7FA;
+      --bg-control: #F2F5F9;
+      --bg-control-hover: #E9EEF5;
+      --bg-subtle: #F8FAFC;
+
+      --ocean: #0066CC;
+      --ocean-hover: #0052A3;
+      --ocean-tint: #EBF4FF;
+      --ocean-whisper: #F4F9FF;
+      --ocean-track: #E2EDF9;
+
+      --border-hairline: #ECEFF4;
+      --border-input: #DCE2EC;
+      --border-tree: #D5DCE6;
+
+      --ink-primary: #111827;
+      --ink-secondary: #5C6778;
+      --ink-muted: #8E99A8;
+      --ink-white: #FFFFFF;
+
+      --green-bg: #ECFDF3;
+      --green-ink: #15803D;
+      --amber-bg: #FEF7E6;
+      --amber-ink: #B45309;
+
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --r-xl: 16px;
+      --r-2xl: 20px;
+      --r-sheet: 24px;
+      --r-full: 999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -8px rgba(15, 23, 42, 0.045);
+      --shadow-sheet: 0 24px 64px -12px rgba(15, 23, 42, 0.16), 0 6px 20px -4px rgba(15, 23, 42, 0.06);
+      --shadow-toast: 0 12px 32px -6px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Apple Native Form Controls */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    select,
+    select.select,
+    select.cell-select,
+    select.filter-select,
+    select.pag-size {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%235C6778' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      padding-right: 30px !important;
+      line-height: normal;
+      text-overflow: ellipsis;
+    }
+    .field .select, .field .input {
+      height: 40px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    select.filter-select {
+      background-position: right 2px center;
+      padding-right: 20px !important;
+    }
+
+    /* ================= LAYOUT SHELL ================= */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    /* ================= SIDEBAR (ASA_PMS FORM — PURE WHITE 224px) ================= */
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--bg-white);
+      border-right: 1px solid var(--border-hairline);
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar-logo-wrap { display: flex; justify-content: center; align-items: center; padding-bottom: 36px; }
+    .sidebar-logo {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--bg-white); border: 1px solid #E4E9F0;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar-logo:hover { border-color: var(--ocean); transform: scale(1.03); }
+
+    .sidebar-section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+      color: #9AA5B4; padding: 0 12px 10px; text-transform: uppercase;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: var(--r-lg); font-size: 14px; font-weight: 500;
+      color: #1F2937; text-decoration: none; cursor: pointer;
+      border: none; background: transparent; width: 100%; text-align: left;
+      font-family: inherit; transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-item:hover:not(.active) { background: var(--bg-control); }
+    .nav-item.active { background: var(--ocean); color: var(--ink-white); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .nav-subtree { display: flex; gap: 16px; padding: 6px 8px 10px 22px; }
+    .nav-tree-line { width: 1.5px; background: var(--border-tree); border-radius: 2px; flex-shrink: 0; }
+    .nav-sub-items { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .nav-sub-link {
+      font-size: 13px; color: var(--ink-muted); cursor: pointer; text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-sub-link:hover { color: var(--ink-primary); }
+    .nav-sub-link.active { color: var(--ocean); font-weight: 600; }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 60px; padding: 0 36px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid rgba(236, 239, 244, 0.8);
+      background: rgba(245, 247, 250, 0.82); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+    .breadcrumb .current { color: var(--ink-primary); font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .topbar-date { font-size: 12.5px; color: var(--ink-muted); }
+    .user-chip {
+      display: flex; align-items: center; gap: 9px; background: var(--bg-white);
+      padding: 5px 12px 5px 6px; border-radius: var(--r-full);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .user-avatar {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--ink-primary);
+      color: var(--ink-white); font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-name { font-size: 12.5px; font-weight: 500; color: var(--ink-primary); }
+
+    .content {
+      padding: 24px 20px 24px; width: 100%;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+
+    /* ================= PAGE HEADER + 3-SCREEN APPLE SEGMENTED BAR ================= */
+    .page-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .page-title {
+      font-size: 27px; font-weight: 700; letter-spacing: -0.025em;
+      color: var(--ink-primary); line-height: 1.25;
+    }
+    .page-subtitle { margin-top: 4px; font-size: 13.5px; color: var(--ink-secondary); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .screen-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .segmented-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: #E9EEF5;
+      border-radius: var(--r-lg);
+    }
+    .seg-tab {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .seg-tab:hover:not(.active) { color: var(--ink-primary); }
+    .seg-tab.active {
+      background: var(--bg-white);
+      color: var(--ocean);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(15, 23, 42, 0.04);
+    }
+    .seg-count {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: var(--r-full);
+      background: var(--ocean-tint);
+      color: var(--ocean);
+      font-weight: 600;
+    }
+    .seg-tab:not(.active) .seg-count {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--ink-secondary);
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 40px; padding: 0 18px; border-radius: var(--r-lg);
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      border: none; cursor: pointer; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--ocean); color: var(--ink-white); }
+    .btn-primary:hover { background: var(--ocean-hover); }
+    .btn-soft-ocean { background: var(--ocean-tint); color: var(--ocean); }
+    .btn-soft-ocean:hover { background: #DCEBFF; }
+    .btn-white {
+      background: var(--bg-white); color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .btn-white:hover { background: #FAFBFC; }
+    .btn-neutral { background: var(--bg-control); color: var(--ink-primary); }
+    .btn-neutral:hover { background: var(--bg-control-hover); }
+    .btn-ghost { background: transparent; color: var(--ink-secondary); padding: 0 12px; font-weight: 500; }
+    .btn-ghost:hover { background: var(--bg-control); color: var(--ink-primary); }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 12.5px; border-radius: var(--r-md); }
+
+    /* ================= 3 METRIC CARDS ================= */
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .metric-card {
+      background: var(--bg-white); border-radius: var(--r-2xl);
+      padding: 22px 26px; box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .metric-label { font-size: 13px; font-weight: 500; color: var(--ink-secondary); }
+    .metric-hint { font-size: 12px; font-weight: 600; color: var(--ocean); }
+    .metric-hint.muted { color: var(--ink-muted); font-weight: 500; }
+    .metric-value {
+      font-size: 27px; font-weight: 700; letter-spacing: -0.025em;
+      color: var(--ink-primary); line-height: 1.15;
+    }
+    .metric-value.ocean { color: var(--ocean); }
+    .metric-foot { font-size: 12.5px; color: var(--ink-muted); }
+    .metric-foot strong { color: var(--ink-secondary); font-weight: 600; }
+
+    /* Separate Filter Surface */
+    .filter-surface {
+      background: var(--bg-white);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ================= TABLE SURFACE ================= */
+    .table-surface {
+      background: var(--bg-white); border-radius: 22px;
+      box-shadow: var(--shadow-card); overflow: hidden;
+      display: flex; flex-direction: column;
+      height: calc(100vh - 316px);
+      min-height: 440px;
+    }
+    .filter-toolbar {
+      padding: 16px 20px; display: flex; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1; min-width: 240px; display: flex; align-items: center; gap: 9px;
+      background: var(--bg-control); border-radius: var(--r-lg); padding: 0 14px; height: 40px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-box:focus-within { background: var(--bg-white); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.22); }
+    .search-box svg { width: 16px; height: 16px; color: var(--ink-muted); flex-shrink: 0; }
+    .search-box input {
+      border: none; background: transparent; outline: none; width: 100%;
+      font-family: inherit; font-size: 13.5px; color: var(--ink-primary);
+    }
+    .search-box input::placeholder { color: var(--ink-muted); }
+
+    .filter-select-wrap {
+      display: inline-flex; align-items: center; background: var(--bg-control);
+      border-radius: var(--r-lg); height: 40px; padding: 0 12px; gap: 7px;
+      transition: background 0.15s ease;
+    }
+    .filter-select-wrap:hover { background: var(--bg-control-hover); }
+    .filter-select-wrap svg { width: 15px; height: 15px; color: var(--ink-secondary); flex-shrink: 0; }
+    .filter-select-wrap.active-filter { background: var(--ocean-tint); }
+    .filter-select-wrap.active-filter svg,
+    .filter-select-wrap.active-filter select { color: var(--ocean); font-weight: 600; }
+    .filter-select {
+      border: none; background: transparent; outline: none; font-family: inherit;
+      font-size: 13px; font-weight: 500; color: var(--ink-primary); cursor: pointer;
+    }
+
+    .table-scroll { width: 100%; overflow: auto; flex: 1; min-height: 0; }
+    table.data-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    table.data-table th {
+      text-align: left; padding: 13px 16px; font-size: 12px; font-weight: 500;
+      color: var(--ink-muted); border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-white); white-space: nowrap;
+    }
+    table.data-table th:first-child, table.data-table td:first-child { padding-left: 24px; }
+    table.data-table th:last-child, table.data-table td:last-child { padding-right: 24px; }
+    table.data-table th.num, table.data-table td.num { text-align: right; white-space: nowrap; }
+    table.data-table th.center, table.data-table td.center { text-align: center; }
+
+    table.data-table tbody tr {
+      border-bottom: 1px solid #F1F4F8; transition: background 0.14s ease; cursor: pointer;
+    }
+    table.data-table tbody tr:last-child { border-bottom: none; }
+    table.data-table tbody tr:hover { background: #F9FBFE; }
+    table.data-table td { padding: 16px 16px; vertical-align: middle; }
+
+    .cell-code { font-weight: 600; color: var(--ocean); font-size: 13.5px; white-space: nowrap; }
+    .cell-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .cell-primary { font-weight: 500; color: var(--ink-primary); font-size: 13.5px; }
+    .plate-pill {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: var(--r-sm); background: var(--bg-control);
+      color: var(--ink-primary); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; padding: 4px 11px;
+      border-radius: var(--r-full); font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .status-active { background: var(--ocean-tint); color: var(--ocean); }
+    .status-done { background: var(--green-bg); color: var(--green-ink); }
+    .status-amber { background: var(--amber-bg); color: var(--amber-ink); }
+    .status-used { background: #F1F5F9; color: #64748B; }
+
+    .row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: var(--r-sm); border: none;
+      background: var(--bg-control); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--bg-control-hover); color: var(--ink-primary); }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    .pagination-bar {
+      padding: 15px 24px; border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .pag-left { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--ink-secondary); }
+    .pag-size {
+      background: var(--bg-control); border: none; border-radius: var(--r-sm);
+      padding: 5px 10px; font-family: inherit; font-size: 12.5px; font-weight: 500;
+      color: var(--ink-primary); cursor: pointer; outline: none;
+    }
+    .pag-controls { display: flex; align-items: center; gap: 6px; }
+    .pag-btn {
+      min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--r-sm);
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .pag-btn:hover:not(.active):not(:disabled) { background: var(--bg-control); color: var(--ink-primary); }
+    .pag-btn.active { background: var(--ocean); color: var(--ink-white); font-weight: 600; }
+    .pag-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .empty-state { padding: 52px 24px; text-align: center; color: var(--ink-muted); }
+
+    /* ================= APPLE SHEETS (MODALS) ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; z-index: 100; animation: fadeIn 0.18s ease;
+    }
+    .modal-backdrop.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet {
+      width: 100%; max-width: 1120px; max-height: 92vh;
+      background: var(--bg-white); border-radius: var(--r-sheet);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), var(--shadow-sheet);
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: sheetIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-header {
+      padding: 24px 32px 20px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; flex-shrink: 0;
+    }
+    .sheet-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sheet-title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .code-badge {
+      padding: 3px 10px; border-radius: var(--r-sm);
+      background: var(--ocean-tint); color: var(--ocean); font-size: 12.5px; font-weight: 600;
+    }
+    .sheet-subtitle { margin-top: 4px; font-size: 13px; color: var(--ink-secondary); }
+    .close-circle {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--bg-control); color: var(--ink-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .close-circle:hover { background: var(--bg-control-hover); color: var(--ink-primary); }
+
+    .sheet-body {
+      padding: 24px 32px 28px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 22px; flex: 1;
+    }
+
+    /* Type Picker Cards (Mới vào màn hình chọn loại phiếu trước!) */
+    .type-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .type-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-white);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .type-card:hover { border-color: #B8D4F5; background: #FAFCFF; }
+    .type-card.active {
+      border-color: var(--ocean);
+      background: var(--ocean-whisper);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+    .type-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--bg-control); color: var(--ink-secondary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .type-card.active .type-icon { background: var(--ocean); color: var(--ink-white); }
+    .type-title { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); }
+    .type-card.active .type-title { color: var(--ocean); }
+    .type-desc { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.35; }
+
+    /* Apple Inset Grouped Form */
+    .apple-group {
+      background: #F7F9FC;
+      border: 1px solid rgba(15, 23, 42, 0.055);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--ink-primary); letter-spacing: -0.01em; }
+    .section-note { font-size: 12px; color: var(--ink-muted); }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .info-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .info-item-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
+    .info-item-val { font-size: 14px; font-weight: 600; color: var(--ink-primary); }
+    .info-item-val.ocean { color: var(--ocean); }
+
+    .debt-badge-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .debt-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: var(--r-full);
+      font-size: 12px; font-weight: 500;
+      background: var(--bg-white); border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+    .debt-pill strong { color: var(--ink-primary); font-weight: 600; }
+    .debt-pill.ocean { background: var(--ocean-tint); border-color: transparent; color: var(--ocean); }
+    .debt-pill.ocean strong { color: var(--ocean); }
+    .debt-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); }
+    .field label .req { color: var(--ocean); }
+
+    .input, .select {
+      height: 40px; border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.11); background: var(--bg-white);
+      padding: 0 13px; font-family: inherit; font-size: 13.5px; color: var(--ink-primary);
+      outline: none; width: 100%; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--ocean); box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.15);
+    }
+
+    .code-input-wrap {
+      display: flex; align-items: center; height: 40px; border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.11); background: var(--bg-white);
+      padding: 0 4px 0 13px; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .code-input-wrap:focus-within {
+      border-color: var(--ocean); box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.15);
+    }
+    .code-input-wrap input {
+      border: none; outline: none; background: transparent; flex: 1; min-width: 0;
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ocean);
+    }
+    .gen-btn {
+      height: 30px; padding: 0 9px; border-radius: var(--r-sm); border: none;
+      background: var(--ocean-tint); color: var(--ocean);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; flex-shrink: 0;
+    }
+    .gen-btn:hover { background: #DCEBFF; }
+
+    .apple-unit-wrap { position: relative; width: 100%; display: flex; align-items: center; }
+    .apple-unit-wrap input { padding-right: 32px; }
+    .apple-unit {
+      position: absolute; right: 11px; font-size: 12px; font-weight: 500;
+      color: var(--ink-muted); pointer-events: none;
+    }
+
+    /* Inner Sheet Tables */
+    .sheet-table-wrap { width: 100%; overflow-x: auto; }
+    table.sheet-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    table.sheet-table th {
+      text-align: left; padding: 10px 10px; font-size: 11.5px; font-weight: 500;
+      color: var(--ink-muted); border-bottom: 1px solid var(--border-hairline); white-space: nowrap;
+    }
+    table.sheet-table td {
+      padding: 11px 10px; border-bottom: 1px solid #F2F4F8;
+      vertical-align: middle; font-size: 13px;
+    }
+    table.sheet-table th.num, table.sheet-table td.num { text-align: right; }
+    table.sheet-table th.center, table.sheet-table td.center { text-align: center; }
+    table.sheet-table tr.selected-row td { background: var(--ocean-whisper); }
+
+    .cell-input {
+      height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border-input);
+      background: var(--bg-white); padding: 0 9px; font-family: inherit; font-size: 13px;
+      color: var(--ink-primary); outline: none; width: 100%;
+    }
+    .cell-input:focus { border-color: var(--ocean); box-shadow: 0 0 0 2.5px rgba(0, 102, 204, 0.14); }
+    .cell-input.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    /* Apple Checkbox */
+    .apple-check {
+      appearance: none; -webkit-appearance: none;
+      width: 19px; height: 19px; border-radius: 6px;
+      border: 1.5px solid #C7D1DF; background: var(--bg-white);
+      cursor: pointer; display: inline-grid; place-content: center;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .apple-check:hover { border-color: var(--ocean); }
+    .apple-check:checked { background: var(--ocean); border-color: var(--ocean); }
+    .apple-check:checked::after {
+      content: ""; width: 5px; height: 9px; border: solid #FFFFFF;
+      border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+
+    /* Surplus Deposit Action Box (Khi Tiền cọc > Tiền thanh toán) */
+    .surplus-box {
+      background: var(--ocean-whisper);
+      border: 1px solid #C7E0FF;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .surplus-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .surplus-title { font-size: 13.5px; font-weight: 600; color: var(--ocean); }
+    .surplus-amt { font-size: 18px; font-weight: 700; color: var(--ocean); }
+    .radio-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .radio-card {
+      background: var(--bg-white);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .radio-card.active { border-color: var(--ocean); }
+    .radio-card input { margin-top: 3px; accent-color: var(--ocean); }
+    .radio-title { font-size: 13px; font-weight: 600; color: var(--ink-primary); }
+    .radio-desc { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Summary Strip */
+    .summary-strip {
+      background: var(--bg-canvas); border-radius: var(--r-xl); padding: 18px 24px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px; align-items: center;
+    }
+    .sum-item { display: flex; flex-direction: column; gap: 3px; }
+    .sum-item.right { text-align: right; }
+    .sum-k { font-size: 12px; color: var(--ink-secondary); }
+    .sum-v { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .sum-v.big { font-size: 24px; color: var(--ocean); }
+    .sum-v.green { color: var(--green-ink); }
+    .sum-sub { font-size: 11.5px; color: var(--ink-muted); }
+
+    .sheet-footer {
+      padding: 18px 32px; border-top: 1px solid var(--border-hairline);
+      background: var(--bg-white); display: flex; align-items: center;
+      justify-content: space-between; gap: 16px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .sheet-footer-note { font-size: 12.5px; color: var(--ink-secondary); }
+    .sheet-footer-actions { display: flex; align-items: center; gap: 10px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--ink-primary); color: var(--ink-white);
+      padding: 12px 18px; border-radius: var(--r-lg); font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-toast); display: flex; align-items: center; gap: 9px;
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 250;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Drawer, Hamburger & iOS Bottom Nav */
+    .mobile-menu-btn {
+      display: none; width: 38px; height: 38px; border-radius: 10px; border: none;
+      background: var(--bg-white); color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(4px); z-index: 89;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 1120px) {
+      .metrics-grid, .type-selector-grid, .radio-options { grid-template-columns: 1fr; }
+      .form-grid-4, .info-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
+      .summary-strip .sum-item.right {
+        grid-column: 1 / -1; text-align: left;
+        padding-top: 10px; border-top: 1px solid var(--border-hairline);
+      }
+    }
+    @media (max-width: 960px) {
+      body { padding-bottom: 78px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 95;
+        transform: translateX(-105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 12px 0 36px rgba(15, 23, 42, 0.14);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { padding: 0 16px; gap: 10px; }
+      .topbar-date { display: none; }
+      .user-name { display: none; }
+      .user-chip { padding: 3px; }
+      .content { padding: 14px 16px 28px; gap: 16px; }
+      .page-title { font-size: 22px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; justify-content: center; }
+      .segmented-tabs { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .seg-tab { white-space: nowrap; }
+      .filter-toolbar { padding: 14px 16px; gap: 8px; }
+      .search-box { flex: 1 1 100%; min-width: 0; }
+      .filter-select-wrap { flex: 1 1 calc(50% - 4px); min-width: 140px; }
+      .filter-select { width: 100%; }
+      .table-surface { height: auto; min-height: 420px; }
+      .table-scroll { -webkit-overflow-scrolling: touch; }
+      .pagination-bar { padding: 14px 16px; }
+      .mobile-bottom-nav {
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid var(--border-hairline);
+        z-index: 80; padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      }
+      .mob-tab {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; text-decoration: none; color: var(--ink-muted);
+        font-size: 10px; font-weight: 600; border-radius: 10px; min-width: 0; padding: 0 2px;
+      }
+      .mob-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .mob-tab svg { width: 20px; height: 20px; flex-shrink: 0; }
+      .mob-tab.active { color: var(--ocean); }
+      .toast { left: 16px; right: 16px; bottom: 78px; justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .sheet { max-width: 100%; max-height: 94dvh; border-radius: 22px 22px 0 0; }
+      .sheet-header { padding: 18px 18px 14px; }
+      .sheet-title { font-size: 18px; }
+      .sheet-body { padding: 16px 18px 20px; gap: 16px; }
+      .apple-group { padding: 14px; }
+      .form-grid-4, .form-grid-2, .info-grid { grid-template-columns: 1fr; }
+      .surplus-head { flex-direction: column; align-items: flex-start; }
+      .sheet-footer { padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); flex-direction: column; align-items: stretch; gap: 10px; }
+      .sheet-footer-actions { display: flex; gap: 8px; }
+      .sheet-footer-actions .btn { flex: 1; justify-content: center; }
+      .filter-select-wrap { flex: 1 1 100%; min-width: 0; }
+    }
+    html, body { overflow-x: hidden; }
+    .main-area { min-width: 0; overflow-x: hidden; }
+    .sheet-table-wrap { -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+    @media (max-height: 520px) {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .sheet { max-width: 100%; max-height: 98dvh; border-radius: 18px 18px 0 0; }
+      .sheet-header { padding: 12px 18px; }
+      .sheet-body { padding: 12px 18px; }
+      .sheet-footer { padding: 10px 18px; }
+    }
+    .fixed-list-frame {
+      max-height: 240px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      background: var(--bg-white);
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F8FAFC;
+    }
+    .fixed-list-frame::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .fixed-list-frame::-webkit-scrollbar-track {
+      background: #F8FAFC;
+      border-radius: 0 14px 14px 0;
+    }
+    .fixed-list-frame::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+      border: 2px solid #F8FAFC;
+    }
+    .fixed-list-frame::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .fixed-list-frame table.sheet-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .fixed-list-frame table.sheet-table th {
+      position: sticky; top: 0; background: var(--bg-white); z-index: 3;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .sheet-footer-actions { margin-left: auto; }
+    .page-subtitle, .sheet-subtitle, .section-note, .sum-sub, .sheet-footer-note { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="asa-theme.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR (ASA_PMS FORM — PURE WHITE 224px) ==================== -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-logo-wrap">
+        <a href="index.html" class="sidebar-logo" title="ASA Logistics ERP">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M5 21.5L10.8 9.5L16.2 21.5" stroke="#0066CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16.2 21.5L21.6 9.5L27 21.5" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 17.5C11.5 15.8 14.5 19.2 17.5 17.5C20.2 16 22 17.2 24 17.5" stroke="#0066CC" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="sidebar-section-label">Danh mục</div>
+
+      <nav class="nav-list">
+        <a class="nav-item" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+          Chuyến xe
+        </a>
+
+        <a class="nav-item" href="phieu-ban-hang.html">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.7"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Phiếu bán hàng
+        </a>
+
+        <!-- ACTIVE: THANH TOÁN & ĐẶT CỌC -->
+        <a class="nav-item active" href="phieu-thanh-toan.html">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75"/><path d="M2 10h20M6 15h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          Tài chính & Cọc
+        </a>
+
+        <div class="nav-subtree">
+          <div class="nav-tree-line"></div>
+          <div class="nav-sub-items">
+            <a class="nav-sub-link active" id="sideLink_payment" href="javascript:void(0)" onclick="switchScreen('payment')">Thanh toán</a>
+            <a class="nav-sub-link" id="sideLink_deposit" href="javascript:void(0)" onclick="switchScreen('deposit')">Đặt cọc</a>
+            <a class="nav-sub-link" id="sideLink_receipt" href="javascript:void(0)" onclick="switchScreen('receipt')">Phiếu thu tiền</a>
+            <a class="nav-sub-link" id="sideLink_disburse" href="javascript:void(0)" onclick="switchScreen('disburse')">Phiếu chi</a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Mở menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span>Tài chính & Cọc</span>
+            <span>›</span>
+            <span class="current" id="breadcrumbCurrent">Thanh toán</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date">Thứ Hai, 07/12/2026</span>
+          <div class="user-chip">
+            <div class="user-avatar">NA</div>
+            <span class="user-name">Nguyễn Văn An</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="mainPageTitle">Phiếu Thanh toán</h1>
+            <p class="page-subtitle" id="mainPageSub">Đối soát thanh toán phiếu bán hàng, tự động khấu trừ tiền đặt cọc và xử lý tiền thừa</p>
+          </div>
+        </div>
+
+        <!-- Apple Segmented Switcher + Nút Thêm loại phiếu tuỳ chỉnh -->
+        <div class="screen-switch-row">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="segmented-tabs" id="screenTabs"></div>
+            <button type="button" class="btn btn-soft-ocean btn-sm" onclick="openAddTypeModal()" style="height:36px; border-radius:11px; padding:0 12px; font-weight:600;">
+              + Thêm loại phiếu
+            </button>
+          </div>
+          <span class="section-note" id="screenModeHint">Mỗi người dùng chỉ xem và chịu trách nhiệm các phiếu do mình tạo</span>
+        </div>
+
+        <!-- Separate Filter & Search Surface -->
+        <div class="filter-create-row">
+          <button class="btn btn-primary" id="mainCreateBtn" onclick="openVoucherModal('create')" style="white-space:nowrap;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Tạo phiếu mới
+          </button>
+        </div>
+        <section class="filter-surface">
+          <!-- Filters: Mã số, Khoảng thời gian, Khách hàng -->
+          <div class="filter-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input id="searchInput" type="text" placeholder="Tìm theo mã phiếu, ghi chú..." oninput="handleFilterChange()" />
+            </div>
+
+            <div class="filter-select-wrap active-filter" id="dateWrap">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <select class="filter-select" id="dateFilter" onchange="handleFilterChange()">
+                <option value="all">01/12/2026 – 07/12/2026</option>
+                <option value="today">Hôm nay (07/12/2026)</option>
+                <option value="3days">3 ngày gần nhất</option>
+              </select>
+            </div>
+
+            <div class="filter-select-wrap" id="customerWrap">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.75"/></svg>
+              <select class="filter-select" id="customerFilter" onchange="handleFilterChange()">
+                <option value="all">Khách hàng: Tất cả</option>
+              </select>
+            </div>
+
+            <div class="filter-select-wrap" id="statusWrap">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select class="filter-select" id="statusFilter" onchange="handleFilterChange()">
+                <option value="all">Trạng thái: Tất cả</option>
+              </select>
+            </div>
+
+            <button class="btn btn-ghost" onclick="resetFilters()">Đặt lại</button>
+          </div>
+        </section>
+
+        <!-- Unified Crisp White Data Table Surface -->
+        <section class="table-surface">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th id="thCode">Mã phiếu</th>
+                  <th>Loại phiếu</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày phiếu</th>
+                  <th class="num">Số tiền</th>
+                  <th class="num" id="thDiff">Chênh lệch</th>
+                  <th>Ghi chú (Note)</th>
+                  <th class="center">Trạng thái</th>
+                  <th class="num">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="voucherTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <div class="pag-left">
+              <span id="pagSummary">Hiển thị 1–6 phiếu</span>
+              <select class="pag-size" id="pageSizeSelect" onchange="handlePageSizeChange()">
+                <option value="6">6 dòng / trang</option>
+                <option value="10" selected>10 dòng / trang</option>
+              </select>
+            </div>
+            <div class="pag-controls" id="pagControls"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== UNIFIED APPLE SHEET: TẠO / SỬA / XEM PHIẾU THANH TOÁN · ĐẶT CỌC · PHIẾU CHI ==================== -->
+  <div class="modal-backdrop" id="voucherModal" onclick="backdropClose(event, 'voucherModal')">
+    <div class="sheet" style="width: min(1300px, 94vw); max-width: 1300px; height: 97vh; max-height: 97vh;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title-row">
+            <h2 class="sheet-title" id="vmTitle">Tạo phiếu mới</h2>
+            <span class="code-badge tabular" id="vmCodeBadge" style="display:none;"></span>
+            <span class="status-pill status-active" id="vmStatusBadge" style="display:none;"></span>
+          </div>
+          <p class="sheet-subtitle" id="vmSubtitle">Chọn loại phiếu trước để hệ thống hiển thị biểu mẫu phù hợp</p>
+        </div>
+        <button class="close-circle" onclick="closeModal('voucherModal')" title="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body" style="display:flex; flex-direction:column; overflow:hidden; gap:14px; padding-bottom:10px;">
+        <!-- THÔNG TIN CHUNG PHIẾU (cố định ở trên) -->
+        <div class="apple-group" style="flex-shrink:0;">
+          <div class="section-head" style="margin-bottom:12px;">
+            <h3 class="section-title" id="vmGeneralTitle">Thông tin phiếu</h3>
+            <span class="section-note" id="vmCreatorMeta">Người lập: Nguyễn Văn An</span>
+          </div>
+
+          <div class="form-grid-4" id="vmGeneralEditable" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="field" id="vmTypeFieldWrap">
+              <label>Loại phiếu <span class="req">*</span></label>
+              <select class="select" id="vmTypeSelect" onchange="selectVoucherType(this.value)">
+                <option value="payment">Thanh toán</option>
+                <option value="deposit">Đặt cọc</option>
+              </select>
+            </div>
+            <div class="field" id="vmCodeFieldWrap" style="display:none;">
+              <label id="vmCodeFieldLabel">Mã phiếu</label>
+              <input class="input tabular" id="vmCodeDisplay" type="text" readonly disabled style="background: var(--bg-control); color: var(--ocean); font-weight: 600; cursor: not-allowed;" />
+            </div>
+            <div class="field">
+              <label id="vmCustomerLabel">Khách hàng <span class="req">*</span></label>
+              <select class="select" id="vmCustomer" onchange="onModalCustomerChange()"></select>
+            </div>
+            <div class="field">
+              <label id="vmDateLabel">Ngày thanh toán <span class="req">*</span></label>
+              <input class="input tabular" id="vmDate" type="date" value="2026-12-07" />
+            </div>
+          </div>
+
+          <div class="info-grid" id="vmGeneralReadonly" style="display:none;"></div>
+          <div id="vmNoteReadonlyWrap" style="margin-top:12px;display:none;font-size:13px;color:var(--ink-secondary);"></div>
+        </div>
+
+        <!-- Phần giữa (không cuộn chung; mỗi danh sách tự cuộn độc lập) -->
+        <div style="flex:1; display:flex; flex-direction:column; gap:12px; min-height:0;">
+
+        <!-- ===== PANE A: ĐẶT CỌC (Chỉ nhập số tiền đặt cọc — KHÔNG load phiếu bán hàng!) ===== -->
+        <div id="paneDeposit" style="display:none; flex-direction:column; gap:16px;">
+          <div class="apple-group" style="background:var(--bg-white);border:1px solid var(--border-hairline);">
+            <div class="section-head" style="margin-bottom:12px;">
+              <div>
+                <h3 class="section-title" id="dpSectionTitle">Số tiền đặt cọc</h3>
+                <p class="section-note">Khoản đặt cọc này sẽ tự động hiển thị và khấu trừ khi khách thực hiện Thanh toán</p>
+              </div>
+            </div>
+            <div id="dpInputWrap">
+              <div class="field">
+                <label id="dpAmountLabel">Số tiền đặt cọc (₫) <span class="req">*</span></label>
+                <div class="apple-unit-wrap">
+                  <input class="input tabular" style="text-align:right;font-weight:700;font-size:16px;color:var(--ocean);" id="dpAmount" type="text" inputmode="numeric" value="50.000.000" oninput="onMoneyFieldInput(this); renderVoucherSummary();" />
+                  <span class="apple-unit">₫</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PANE A2: PHIẾU THU TIỀN (Có Lấy danh sách chứng từ & tính trực tiếp) ===== -->
+        <div id="paneReceipt" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:0;">
+          <div class="apple-group" style="background:var(--bg-white);border:1px solid var(--border-hairline);flex-shrink:0;">
+            <div class="field">
+              <label>Số tiền thu (₫) <span class="req">*</span></label>
+              <div class="apple-unit-wrap">
+                <input class="input tabular" style="text-align:right;font-weight:700;font-size:16px;color:var(--ocean);" id="rcAmount" type="text" inputmode="numeric" value="10.000.000" oninput="onMoneyFieldInput(this); renderVoucherSummary();" />
+                <span class="apple-unit">₫</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="rcLoadDocsBar" style="display:flex; justify-content:flex-start; flex-shrink:0;">
+            <button type="button" class="btn btn-soft-ocean" id="rcLoadDocsBtn" onclick="toggleReceiptDocs()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span id="rcLoadDocsBtnText">Lấy danh sách chứng từ</span>
+            </button>
+          </div>
+
+          <div id="rcDocsContainer" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:160px; max-height:100%; overflow-y:auto; border:1px solid var(--border-hairline); border-radius:14px; padding:14px; background:var(--bg-soft);">
+            <div class="section-head" style="margin-bottom:4px;">
+              <h3 class="section-title" id="rcOrdersHeading">Danh sách phiếu bán hàng chưa thanh toán</h3>
+              <span class="code-badge tabular" id="rcOrdersSumBadge">Tổng chứng từ đã chọn (0 đơn): 0 ₫</span>
+            </div>
+            <div class="sheet-table-wrap fixed-list-frame" style="max-height:none; overflow-y:visible;">
+              <table class="sheet-table">
+                <thead>
+                  <tr>
+                    <th class="center" style="width: 52px;">
+                      <input type="checkbox" class="apple-check" id="rcOrdCheckAll" title="Chọn tất cả phiếu bán hàng" onchange="toggleAllReceiptOrders(this.checked)" />
+                    </th>
+                    <th style="width: 156px;">Mã đơn</th>
+                    <th style="width: 112px;">Ngày bán</th>
+                    <th class="num" style="width: 160px;">Tổng tiền bán</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="rcOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PANE B: PHIẾU CHI (Chi tiết khoản chi ở trên, có thể thêm nhiều dòng + Lấy danh sách chứng từ ở dưới) ===== -->
+        <div id="paneDisburse" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:0;">
+          <!-- 1. Chi tiết khoản chi (ở trên, thêm nhiều số tiền chi) -->
+          <div class="apple-group" style="background:var(--bg-white);border:1px solid var(--border-hairline);flex-shrink:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <div>
+                <h3 class="section-title" style="margin:0;">Chi tiết khoản chi</h3>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="gen-btn" id="dsFillFullBtn" onclick="fillFullDisburseAmount()" style="height:28px;padding:0 10px;font-size:12px;">Chi hết</button>
+                <button type="button" id="dsAddAmountBtn" class="btn btn-soft-ocean btn-sm" onclick="addDisburseAmountRow()" style="height:28px; padding:0 10px; font-size:12px;">+ Thêm số tiền chi</button>
+              </div>
+            </div>
+            <div class="multi-money-head" style="display:flex; align-items:center; gap:8px; margin-bottom:4px; padding:0 2px; font-size:11.5px; font-weight:600; color:var(--ink-muted);">
+              <span style="width:154px; flex-shrink:0;">Ngày chi</span>
+              <span style="width:210px; flex-shrink:0; text-align:right;">Số tiền chi (₫) <span class="req">*</span></span>
+              <span style="flex:1; min-width:160px;">Ghi chú khoản chi</span>
+            </div>
+            <div id="dsAmountsList" style="display:flex; flex-direction:column; gap:8px; height:auto; min-height:42px; max-height:112px; overflow-y:auto; padding-right:4px;"></div>
+          </div>
+
+          <div id="dsLoadDocsBar" style="display:flex; justify-content:flex-start; flex-shrink:0;">
+            <button type="button" class="btn btn-soft-ocean" id="dsLoadDocsBtn" onclick="toggleDisburseDocs()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span id="dsLoadDocsBtnText">Lấy danh sách chứng từ</span>
+            </button>
+          </div>
+
+          <!-- 2. Chọn chứng từ để chi -->
+          <div id="dsDocsContainer" style="display:none; flex-direction:column; flex:1; min-height:150px; max-height:100%; border:1px solid var(--border-hairline); border-radius:14px; padding:12px 14px; background:var(--bg-soft);">
+            <div class="section-head" style="margin-bottom:8px;">
+              <div>
+                <h3 class="section-title" id="dsDepositsHeading">Chọn chứng từ để chi</h3>
+                <p class="section-note">Có thể chọn 1, nhiều hoặc tất cả chứng từ.</p>
+              </div>
+              <span class="code-badge tabular" id="dsDepositSumBadge">Tổng đã chọn: 0 ₫</span>
+            </div>
+            <div class="sheet-table-wrap fixed-list-frame" style="flex:1; min-height:120px; max-height:100%;">
+              <table class="sheet-table">
+                <thead>
+                  <tr>
+                    <th class="center" style="width: 52px;">
+                      <input type="checkbox" class="apple-check" id="dsCheckAll" title="Chọn tất cả chứng từ" onchange="toggleAllDisburseDeposits(this.checked)" />
+                    </th>
+                    <th style="width: 142px;">Loại chứng từ</th>
+                    <th style="width: 156px;">Mã chứng từ</th>
+                    <th style="width: 112px;">Ngày</th>
+                    <th class="num" style="width: 155px;">Số tiền</th>
+                    <th>Ghi chú (Note)</th>
+                  </tr>
+                </thead>
+                <tbody id="dsDepositsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Thông báo -->
+          <div class="surplus-box" id="dsSurplusBox" style="display:none;"></div>
+        </div>
+
+        <!-- Số tiền khách nhập (cuộn độc lập) -->
+        <div id="vmNoteEditableWrap" style="display: flex; flex-direction: column; gap: 8px; flex-shrink:0;">
+          <div class="field" id="vmCustomerPaidWrap">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label style="margin:0;">Số tiền khách nhập (₫)</label>
+              <button type="button" id="vmAddCustomerPaidBtn" class="btn btn-soft-ocean btn-sm" onclick="addCustomerPaidRow()" style="height:28px; padding:0 10px; font-size:12px;">+ Thêm số tiền</button>
+            </div>
+            <div class="multi-money-head" style="display:flex; align-items:center; gap:8px; margin-bottom:4px; padding:0 2px; font-size:11.5px; font-weight:600; color:var(--ink-muted);">
+              <span style="width:154px; flex-shrink:0;">Ngày thu</span>
+              <span style="width:210px; flex-shrink:0; text-align:right;">Số tiền (₫)</span>
+              <span style="flex:1; min-width:160px;">Ghi chú khoản thu</span>
+            </div>
+            <div id="vmCustomerPaidList" style="display:flex; flex-direction:column; gap:8px; height:auto; min-height:42px; max-height:112px; overflow-y:auto; padding-right:4px;"></div>
+          </div>
+        </div>
+
+        <!-- ===== PANE C: THANH TOÁN (Ẩn danh sách chứng từ cho đến khi bấm "Lấy danh sách chứng từ", không tự động chọn) ===== -->
+        <div id="panePayment" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:0;">
+          <div id="pmLoadDocsBar" style="display:flex; justify-content:flex-start; flex-shrink:0;">
+            <button type="button" class="btn btn-soft-ocean" id="pmLoadDocsBtn" onclick="togglePaymentDocs()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span id="pmLoadDocsBtnText">Lấy danh sách chứng từ</span>
+            </button>
+          </div>
+          <div id="pmDocsContainer" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:200px; max-height:100%; overflow-y:auto; border:1px solid var(--border-hairline); border-radius:14px; padding:14px; background:var(--bg-soft);">
+          <!-- Bảng chung gộp: Đặt cọc · Phiếu thu tiền · Phiếu bán hàng -->
+          <div>
+            <div class="section-head">
+              <div>
+                <h3 class="section-title" id="pmUnifiedHeading">Danh sách chứng từ (Đặt cọc · Phiếu thu tiền · Phiếu bán hàng)</h3>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="code-badge tabular" id="pmDepositSumBadge">Cọc & Thu đã chọn: 0 ₫</span>
+                <span class="code-badge tabular" id="pmOrdersSumBadge">Phiếu bán đã chọn (0 đơn): 0 ₫</span>
+              </div>
+            </div>
+            <div class="sheet-table-wrap fixed-list-frame">
+              <table class="sheet-table">
+                <thead>
+                  <tr>
+                    <th class="center" style="width: 52px;">
+                      <input type="checkbox" class="apple-check" id="pmUnifiedCheckAll" title="Chọn tất cả chứng từ" onchange="toggleAllPaymentUnified(this.checked)" />
+                    </th>
+                    <th style="width: 280px; min-width: 260px;">Diễn giải</th>
+                    <th style="width: 108px;">Ngày</th>
+                    <th class="num" style="width: 145px;">Số tiền</th>
+                    <th class="num" style="width: 145px;">Số tiền chọn</th>
+                    <th>Ghi chú (Note)</th>
+                  </tr>
+                </thead>
+                <tbody id="pmUnifiedBody"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+
+          <!-- 3. Xử lý khi Tiền đặt cọc > Tổng tiền thanh toán HOẶC Khách đưa dư tiền -->
+          <div class="surplus-box" id="pmSurplusBox" style="display:none;">
+            <div class="surplus-head">
+              <div>
+                <div class="surplus-title" id="pmSurplusTitle">Tiền đặt cọc lớn hơn tổng tiền cần thanh toán</div>
+                <div id="pmSurplusDesc" style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">Vui lòng chọn cách xử lý phần tiền còn dư sau khi khấu trừ:</div>
+              </div>
+              <div class="surplus-amt tabular" id="pmSurplusAmt">Dư: 0 ₫</div>
+            </div>
+            <div class="radio-options" id="pmSurplusOptions">
+              <label class="radio-card active" id="radCardNewDep" onclick="setSurplusAction('new_deposit')">
+                <input type="radio" name="surplusAction" value="new_deposit" checked />
+                <div>
+                  <div class="radio-title" id="radTitleNewDep">Tạo phiếu đặt cọc mới với số tiền dư</div>
+                  <div class="radio-desc" id="radDescNewDep">Tự động sinh 1 phiếu đặt cọc mới bằng Tiền cọc − Tổng tiền vừa thanh toán để dùng cho lần sau</div>
+                </div>
+              </label>
+              <label class="radio-card" id="radCardRefund" onclick="setSurplusAction('refund_disburse')">
+                <input type="radio" name="surplusAction" value="refund_disburse" />
+                <div>
+                  <div class="radio-title" id="radTitleRefund">Trả tiền thừa cho khách (Tạo Phiếu chi)</div>
+                  <div class="radio-desc" id="radDescRefund">Tự động sinh 1 Phiếu chi hoàn lại đúng số tiền cọc thừa cho khách hàng</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <!-- Hàng đáy cố định: Ghi chú bên trái + Tổng tiền khít lại bên phải -->
+        <div class="vm-bottom-bar" style="display:flex; align-items:stretch; gap:14px; flex-shrink:0; margin-top:auto;">
+          <div class="field" id="vmBottomNoteWrap" style="flex:1; min-width:220px; display:flex; flex-direction:column; justify-content:center;">
+            <label style="margin-bottom:6px;">Ghi chú (Note)</label>
+            <input class="input" id="vmNote" type="text" placeholder="Nhập ghi chú thanh toán, hình thức chuyển khoản / tiền mặt..." />
+          </div>
+          <div class="summary-strip" id="vmSummaryStrip" style="flex:0 0 auto; gap:24px; padding:12px 18px; margin:0;"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span class="sheet-footer-note" id="vmFooterNote">Kiểm tra kỹ số tiền và chênh lệch trước khi lưu phiếu</span>
+        <div class="sheet-footer-actions" id="vmFooterActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm loại phiếu tuỳ chỉnh -->
+  <div class="modal-backdrop" id="addTypeModal" onclick="backdropClose(event, 'addTypeModal')">
+    <div class="sheet" style="width: min(460px, 92vw); max-width: 460px; height: auto; max-height: 90vh;" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Thêm loại phiếu mới</h2>
+        </div>
+        <button class="close-circle" onclick="closeModal('addTypeModal')" title="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field">
+          <label>Tên loại phiếu <span class="req">*</span></label>
+          <input class="input" id="newTypeName" type="text" placeholder="VD: Phiếu thu khác, Phiếu tạm ứng..." />
+        </div>
+        <div class="field">
+          <label>Mã tiền tố (Prefix) <span class="req">*</span></label>
+          <input class="input tabular" id="newTypePrefix" type="text" placeholder="VD: PTK, PTU..." maxlength="8" style="text-transform:uppercase;" />
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <span class="sheet-footer-note">Loại phiếu mới sẽ xuất hiện ngay trên thanh chọn</span>
+        <div class="sheet-footer-actions">
+          <button type="button" class="btn btn-neutral" onclick="closeModal('addTypeModal')">Huỷ bỏ</button>
+          <button type="button" class="btn btn-primary" onclick="saveNewVoucherType()">Thêm loại phiếu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <a class="mob-tab" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 8h3l2 3v5h-5V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Chuyến xe</span>
+    </a>
+    <a class="mob-tab" href="phieu-ban-hang.html">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Bán hàng</span>
+    </a>
+    <a class="mob-tab active" id="mobTab_payment" href="javascript:void(0)" onclick="switchScreen('payment')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Thanh toán</span>
+    </a>
+    <a class="mob-tab" id="mobTab_deposit" href="javascript:void(0)" onclick="switchScreen('deposit')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Đặt cọc</span>
+    </a>
+    <a class="mob-tab" id="mobTab_disburse" href="javascript:void(0)" onclick="switchScreen('disburse')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Phiếu chi</span>
+    </a>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="toastMsg">Đã lưu</span>
+  </div>
+
+  <script src="asa-seed.js"></script>
+  <script>
+    // ================= MASTER CUSTOMERS =================
+    const CUSTOMERS = [
+      { name: "Siêu thị Thực phẩm Sạch GreenMart", phone: "0903 418 290 · Q.1, TP.HCM" },
+      { name: "Chuỗi Cửa hàng Trái cây Minh Tâm", phone: "0918 772 104 · Bình Thạnh" },
+      { name: "Nhà phân phối Nông sản Hoàng Gia", phone: "0982 311 456 · Thủ Đức" },
+      { name: "Công ty TNHH Bếp Việt Catering", phone: "0934 609 112 · Tân Bình" },
+      { name: "Hệ thống FreshFarm Organic", phone: "0977 204 889 · Q.7, TP.HCM" }
+    ];
+
+    const SUPPLIERS = [
+      "HTX Nông sản Xanh Đà Lạt",
+      "Công ty Nông sản Minh Phát",
+      "Trang trại Trái cây Phương Nam",
+      "Kho lạnh Thuỷ sản Cửu Long",
+      "Vựa Rau củ Sạch Bảo Lộc",
+      "Công ty Thực phẩm Đại Dương"
+    ];
+
+    const SEED_TRIPS = [
+      {
+        id: 1, code: "CX-20261207-01", date: "2026-12-07", supplier: "HTX Nông sản Xanh Đà Lạt", plate: "49C-218.65",
+        items: [
+          { catalogCode: "HH-001", qty: 1500, price: 42000, waste: 15 },
+          { catalogCode: "HH-008", qty: 1250, price: 68000, waste: 12 },
+          { catalogCode: "HH-014", qty: 1500, price: 13633, waste: 15 }
+        ],
+        expenses: [{ amount: 4500000 }, { amount: 850000 }, { amount: 420000 }]
+      },
+      {
+        id: 2, code: "CX-20261207-02", date: "2026-12-07", supplier: "Công ty Nông sản Minh Phát", plate: "51C-842.19",
+        items: [
+          { catalogCode: "HH-005", qty: 3200, price: 44000, waste: 35 },
+          { catalogCode: "HH-012", qty: 3600, price: 24000, waste: 30 }
+        ],
+        expenses: [{ amount: 3200000 }]
+      },
+      {
+        id: 3, code: "CX-20261206-09", date: "2026-12-06", supplier: "Trang trại Trái cây Phương Nam", plate: "60C-519.04",
+        items: [
+          { catalogCode: "HH-008", qty: 2100, price: 68000, waste: 18 },
+          { catalogCode: "HH-012", qty: 3020, price: 24000, waste: 10 }
+        ],
+        expenses: [{ amount: 2400000 }, { amount: 600000 }]
+      },
+      {
+        id: 4, code: "CX-20261206-08", date: "2026-12-06", supplier: "Kho lạnh Thuỷ sản Cửu Long", plate: "65C-104.88",
+        items: [{ catalogCode: "HH-019", qty: 2320, price: 135000, waste: 0 }],
+        expenses: [{ amount: 5400000 }]
+      }
+    ];
+
+    // Unpaid Sales Orders per customer (loaded dynamically when Loại phiếu = Thanh toán)
+    let unpaidSalesOrders = [
+      { code: "PBH-20261207-01", customer: "Siêu thị Thực phẩm Sạch GreenMart", date: "07/12/2026", totalSell: 62500000, paid: false },
+      { code: "PBH-20261206-11", customer: "Siêu thị Thực phẩm Sạch GreenMart", date: "06/12/2026", totalSell: 41200000, paid: false },
+      { code: "PBH-20261207-02", customer: "Chuỗi Cửa hàng Trái cây Minh Tâm", date: "07/12/2026", totalSell: 78700000, paid: false },
+      { code: "PBH-20261205-08", customer: "Công ty TNHH Bếp Việt Catering", date: "05/12/2026", totalSell: 53270000, paid: false },
+      { code: "PBH-20261204-09", customer: "Công ty TNHH Bếp Việt Catering", date: "04/12/2026", totalSell: 29400000, paid: false },
+      { code: "PBH-20261207-04", customer: "Nhà phân phối Nông sản Hoàng Gia", date: "07/12/2026", totalSell: 38500000, paid: false }
+    ];
+
+    // ================= ALL VOUCHERS (3 TYPES: payment | deposit | disburse) =================
+    let vouchers = [
+      // --- ĐẶT CỌC (Deposits — status: 'Đã cọc' | 'Chưa cọc'; used: false means available to deduct) ---
+      {
+        id: 101,
+        type: "deposit",
+        code: "PDC-20261205-01",
+        status: "Đã cọc",
+        used: false,
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        date: "2026-12-05",
+        dateLabel: "05/12/2026",
+        amount: 50000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Đặt cọc trước lô bơ sáp & sầu riêng tuần 1",
+        creator: "Nguyễn Văn An"
+      },
+      {
+        id: 102,
+        type: "deposit",
+        code: "PDC-20261206-02",
+        status: "Đã cọc",
+        used: false,
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        amount: 30000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Đặt cọc bổ sung đơn hàng cuối tuần",
+        creator: "Nguyễn Văn An"
+      },
+      {
+        id: 106,
+        type: "deposit",
+        code: "PDC-20261207-05",
+        status: "Đã cọc",
+        used: false,
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 20000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Đặt cọc thêm cho chuyến hàng đầu tuần",
+        creator: "Nguyễn Văn An"
+      },
+      {
+        id: 103,
+        type: "deposit",
+        code: "PDC-20261206-03",
+        status: "Đã cọc",
+        used: false,
+        customer: "Chuỗi Cửa hàng Trái cây Minh Tâm",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        amount: 40000000,
+        diff: 0,
+        method: "Tiền mặt tại quầy",
+        note: "Đặt cọc lô xoài cát Hoà Lộc & thanh long",
+        creator: "Trần Minh Quân"
+      },
+      {
+        id: 109,
+        type: "deposit",
+        code: "PDC-20261207-08",
+        status: "Đã cọc",
+        used: false,
+        customer: "Chuỗi Cửa hàng Trái cây Minh Tâm",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 25000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Đặt cọc bổ sung chuyến hàng giữa tuần",
+        creator: "Trần Minh Quân"
+      },
+      {
+        id: 104,
+        type: "deposit",
+        code: "PDC-20261204-01",
+        status: "Đã cọc",
+        used: true,
+        customer: "Nhà phân phối Nông sản Hoàng Gia",
+        date: "2026-12-04",
+        dateLabel: "04/12/2026",
+        amount: 60000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Đã khấu trừ vào phiếu PTT-20261206-01",
+        creator: "Lê Thu Hà"
+      },
+      {
+        id: 105,
+        type: "deposit",
+        code: "PDC-20261205-04",
+        status: "Đã cọc",
+        used: false,
+        customer: "Công ty TNHH Bếp Việt Catering",
+        date: "2026-12-05",
+        dateLabel: "05/12/2026",
+        amount: 70000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Cọc trước hợp đồng cung ứng tháng 12",
+        creator: "Nguyễn Văn An"
+      },
+      {
+        id: 107,
+        type: "deposit",
+        code: "PDC-20261206-06",
+        status: "Đã cọc",
+        used: false,
+        customer: "Công ty TNHH Bếp Việt Catering",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        amount: 30000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Cọc bổ sung lô rau củ Đà Lạt",
+        creator: "Nguyễn Văn An"
+      },
+      {
+        id: 108,
+        type: "deposit",
+        code: "PDC-20261207-07",
+        status: "Đã cọc",
+        used: false,
+        customer: "Công ty TNHH Bếp Việt Catering",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 15000000,
+        diff: 0,
+        method: "Tiền mặt tại quầy",
+        note: "Cọc thêm đơn giao nhanh sáng thứ 2",
+        creator: "Trần Minh Quân"
+      },
+      {
+        id: 110,
+        type: "deposit",
+        code: "PDC-20261207-09",
+        status: "Chưa cọc",
+        used: false,
+        customer: "Hệ thống FreshFarm Organic",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 35000000,
+        diff: 0,
+        method: "Chuyển khoản ngân hàng",
+        note: "Khách hẹn chuyển khoản tiền cọc trong ngày",
+        creator: "Lê Thu Hà"
+      },
+
+      // --- THANH TOÁN ---
+      {
+        id: 201,
+        type: "payment",
+        code: "PTT-20261206-01",
+        status: "Đã thanh toán",
+        customer: "Nhà phân phối Nông sản Hoàng Gia",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        amount: 141900000,
+        depositApplied: 60000000,
+        diff: 81900000,
+        surplusAction: "none",
+        note: "Khấu trừ cọc PDC-20261204-01, khách chuyển khoản phần còn lại",
+        creator: "Lê Thu Hà",
+        appliedDeposits: [
+          { code: "PDC-20261204-01", date: "04/12/2026", amount: 60000000, note: "Đặt cọc lô sầu riêng" }
+        ],
+        paidOrders: [
+          { code: "PBH-20261206-05", date: "06/12/2026", totalSell: 141900000, payAmount: 141900000, note: "Thanh toán đủ" }
+        ]
+      },
+      {
+        id: 202,
+        type: "payment",
+        code: "PTT-20261205-02",
+        status: "Đã thanh toán",
+        customer: "Hệ thống FreshFarm Organic",
+        date: "2026-12-05",
+        dateLabel: "05/12/2026",
+        amount: 144000000,
+        depositApplied: 0,
+        diff: 144000000,
+        surplusAction: "none",
+        note: "Thanh toán chuyển khoản 100%",
+        creator: "Trần Minh Quân",
+        appliedDeposits: [],
+        paidOrders: [
+          { code: "PBH-20261205-07", date: "05/12/2026", totalSell: 144000000, payAmount: 144000000, note: "" }
+        ]
+      },
+      {
+        id: 203,
+        type: "payment",
+        code: "PTT-20261207-01",
+        status: "Chưa thanh toán",
+        customer: "Chuỗi Cửa hàng Trái cây Minh Tâm",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 50000000,
+        depositApplied: 40000000,
+        diff: 10000000,
+        surplusAction: "none",
+        note: "Thanh toán một phần phiếu PBH-20261207-02",
+        creator: "Nguyễn Văn An",
+        appliedDeposits: [
+          { code: "PDC-20261206-03", date: "06/12/2026", amount: 40000000, note: "Đặt cọc lô xoài cát" }
+        ],
+        paidOrders: [
+          { code: "PBH-20261207-02", date: "07/12/2026", totalSell: 78700000, payAmount: 50000000, note: "Trả trước 50tr" }
+        ]
+      },
+
+      // --- PHIẾU CHI ---
+      {
+        id: 301,
+        type: "disburse",
+        code: "PC-20261206-01",
+        status: "Hoàn tất",
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        date: "2026-12-06",
+        dateLabel: "06/12/2026",
+        amount: 28500000,
+        depositApplied: 35000000,
+        diff: -6500000,
+        reason: "Chi từ tiền đặt cọc cho khách",
+        note: "Trừ từ 3 phiếu cọc tháng 11 (tổng 35tr), đã tự tạo phiếu cọc mới 6.5tr cho phần thừa",
+        creator: "Nguyễn Văn An",
+        appliedDeposits: [
+          { code: "PDC-20261128-01", date: "28/11/2026", amount: 15000000, note: "Đặt cọc đợt 1 cuối tháng 11" },
+          { code: "PDC-20261129-02", date: "29/11/2026", amount: 10000000, note: "Đặt cọc đợt 2 cuối tháng 11" },
+          { code: "PDC-20261130-03", date: "30/11/2026", amount: 10000000, note: "Đặt cọc bổ sung cuối tháng 11" }
+        ]
+      },
+      {
+        id: 302,
+        type: "disburse",
+        code: "PC-20261207-01",
+        status: "Chưa chốt",
+        customer: "Công ty TNHH Bếp Việt Catering",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 65000000,
+        depositApplied: 100000000,
+        diff: -35000000,
+        reason: "Chi từ tiền đặt cọc cho khách",
+        note: "Đang chọn 2/3 phiếu cọc (70tr + 30tr), chờ chốt chi & tạo phiếu cọc mới 35tr",
+        creator: "Trần Minh Quân",
+        appliedDeposits: [
+          { code: "PDC-20261205-04", date: "05/12/2026", amount: 70000000, note: "Cọc trước hợp đồng cung ứng tháng 12" },
+          { code: "PDC-20261206-06", date: "06/12/2026", amount: 30000000, note: "Cọc bổ sung lô rau củ Đà Lạt" }
+        ]
+      },
+      {
+        id: 303,
+        type: "disburse",
+        code: "PC-20261207-02",
+        status: "Chưa chốt",
+        customer: "Siêu thị Thực phẩm Sạch GreenMart",
+        date: "2026-12-07",
+        dateLabel: "07/12/2026",
+        amount: 55000000,
+        depositApplied: 100000000,
+        diff: -45000000,
+        reason: "Chi từ tiền đặt cọc cho khách",
+        note: "Chọn cả 3 phiếu cọc (50tr + 30tr + 20tr), chi 55tr còn dư 45tr tạo phiếu cọc mới",
+        creator: "Nguyễn Văn An",
+        appliedDeposits: [
+          { code: "PDC-20261205-01", date: "05/12/2026", amount: 50000000, note: "Đặt cọc trước lô bơ sáp & sầu riêng tuần 1" },
+          { code: "PDC-20261206-02", date: "06/12/2026", amount: 30000000, note: "Đặt cọc bổ sung đơn hàng cuối tuần" },
+          { code: "PDC-20261207-05", date: "07/12/2026", amount: 20000000, note: "Đặt cọc thêm cho chuyến hàng đầu tuần" }
+        ]
+      }
+    ];
+
+    // ================= STATE =================
+    let activeScreen = "payment"; // 'payment' | 'deposit' | 'disburse'
+    let currentPage = 1;
+    let pageSize = 10;
+    let modalMode = "create"; // 'create' | 'update' | 'view'
+    let modalType = "payment"; // 'payment' | 'deposit' | 'disburse'
+    let activeVoucherId = null;
+
+    // Draft interactive payment & disburse selection state
+    let draftDepositChecks = {};         // { [depositId]: boolean } (for Thanh toán)
+    let draftReceiptChecks = {};         // { [receiptId]: boolean } (for Thanh toán)
+    let draftReceiptOrderChecks = {};    // { [orderCode]: boolean } (for Phiếu thu tiền)
+    let draftDisburseDepositChecks = {}; // { [key]: boolean } (for Phiếu chi)
+    let dsSourceFilter = "all";          // 'all' | 'deposit' | 'payment' | 'trip'
+    let allTrips = [];                   // Trips (Phiếu mua hàng từ Chuyến xe)
+    let disbursedTripCodes = [];         // Trip codes already disbursed
+    let draftOrderRows = [];             // [{ code, date, totalSell, checked, payAmount, note }]
+    let surplusAction = "new_deposit";   // 'new_deposit' | 'refund_disburse'
+
+    // ================= HELPERS =================
+    const fmtNum = n => new Intl.NumberFormat("vi-VN").format(Math.round(n || 0));
+    const fmtMoney = n => `${fmtNum(n)} ₫`;
+    const fmtDateDisplay = iso => {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    };
+    const getCompactDate = iso => (iso ? iso.replace(/-/g, "") : "20261207");
+
+    const TYPE_META = {
+      payment: { label: "Thanh toán", codeLabel: "Mã phiếu thanh toán", prefix: "PTT", title: "Phiếu Thanh toán", sub: "Đối soát thanh toán phiếu bán hàng, tự động khấu trừ tiền đặt cọc và xử lý tiền thừa", pillClass: "status-active" },
+      deposit: { label: "Đặt cọc", codeLabel: "Mã phiếu đặt cọc", prefix: "PDC", title: "Phiếu Đặt cọc", sub: "Quản lý tiền đặt cọc trước của khách hàng và phiếu đặt cọc mới sinh từ tiền cọc thừa", pillClass: "status-amber" },
+      receipt: { label: "Phiếu thu tiền", codeLabel: "Mã phiếu thu tiền", prefix: "PT", title: "Phiếu Thu tiền", sub: "Ghi nhận các khoản tiền thu thực tế từ khách hàng (tự động tạo khi khách nhập tiền ở Thanh toán hoặc Đặt cọc)", pillClass: "status-done" },
+      disburse: { label: "Phiếu chi", codeLabel: "Mã phiếu chi", prefix: "PC", title: "Phiếu chi", sub: "Chi từ 1 hoặc nhiều phiếu đặt cọc của khách hàng, tự động tạo phiếu cọc mới cho số tiền còn thừa", pillClass: "status-done" }
+    };
+
+    function getDisplayStatus(v) {
+      if (v && v.type === "deposit" && v.status === "Đã cọc" && v.used) return "Đã sử dụng";
+      if (v && v.type === "receipt" && v.status === "Đã thu" && v.used) return "Đã sử dụng";
+      return v ? v.status : "";
+    }
+
+    function statusClass(st) {
+      if (st === "Đã sử dụng") return "status-used";
+      if (st === "Đã thanh toán" || st === "Đã cọc" || st === "Đã thu" || st === "Hoàn tất") return "status-done";
+      return "status-amber";
+    }
+
+    function isReadOnlyStatus(st) {
+      return st === "Đã thanh toán" || st === "Đã cọc" || st === "Đã thu" || st === "Hoàn tất";
+    }
+
+    function getCurrentCreator() {
+      return typeof getAsaCurrentUser === "function" ? getAsaCurrentUser() : "Nguyễn Văn An";
+    }
+
+    function isAvailableDeposit(v, customerName) {
+      return v.type === "deposit" && v.status === "Đã cọc" && !v.used && v.customer === customerName;
+    }
+
+    function isAvailableReceipt(v, customerName) {
+      return v.type === "receipt" && v.status === "Đã thu" && !v.used && v.customer === customerName;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    // ================= INIT =================
+    function populateVoucherTypeOptions() {
+      const sel = document.getElementById("vmTypeSelect");
+      if (!sel) return;
+      sel.innerHTML = Object.keys(TYPE_META)
+        .map(k => `<option value="${k}">${TYPE_META[k].label}</option>`)
+        .join("");
+    }
+
+    function getAllSupplierNames() {
+      const set = new Set(SUPPLIERS);
+      for (const t of allTrips) {
+        if (t && t.supplier) set.add(t.supplier);
+      }
+      return Array.from(set);
+    }
+
+    function calcTripPurchaseTotal(t) {
+      if (!t) return 0;
+      const items = Array.isArray(t.items) ? t.items : [];
+      const hasWasteRow = items.some(it => it.isWaste || it.catalogCode === "RAC");
+      let goodsAmt = 0;
+      let wasteAmt = 0;
+      for (const it of items) {
+        if (it.isWaste || it.catalogCode === "RAC") {
+          wasteAmt += Number(it.price) || 0;
+        } else {
+          goodsAmt += (Number(it.qty) || 0) * (Number(it.price) || 0);
+          if (!hasWasteRow) wasteAmt += (Number(it.waste) || 0) * (Number(it.price) || 0);
+        }
+      }
+      const expAmt = (t.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      return goodsAmt + wasteAmt + expAmt;
+    }
+
+    function populateModalPartnerOptions(includeSuppliers) {
+      const sel = document.getElementById("vmCustomer");
+      if (!sel) return;
+      const prev = sel.value;
+      const placeholder = includeSuppliers ? "-- Chọn khách hàng / nhà cung cấp --" : "-- Chọn khách hàng --";
+      let html = `<option value="">${placeholder}</option>` +
+        CUSTOMERS.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+      if (includeSuppliers) {
+        html += getAllSupplierNames()
+          .map(s => `<option value="${s}">[NCC] ${s}</option>`)
+          .join("");
+      }
+      sel.innerHTML = html;
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function initOptions() {
+      populateVoucherTypeOptions();
+      const supNames = getAllSupplierNames();
+      document.getElementById("customerFilter").innerHTML =
+        `<option value="all">Khách hàng / NCC: Tất cả</option>` +
+        CUSTOMERS.map(c => `<option value="${c.name}">${c.name}</option>`).join("") +
+        supNames.map(s => `<option value="${s}">[NCC] ${s}</option>`).join("");
+      populateModalPartnerOptions(false);
+    }
+
+    function populateStatusFilter(screenKey) {
+      const sel = document.getElementById("statusFilter");
+      if (!sel) return;
+      const opts = screenKey === "payment"
+        ? ["Đã thanh toán", "Chưa thanh toán"]
+        : (screenKey === "deposit"
+            ? ["Đã cọc", "Đã sử dụng", "Chưa cọc"]
+            : (screenKey === "receipt" ? ["Đã thu", "Đã sử dụng"] : ["Hoàn tất", "Chưa chốt"]));
+      sel.innerHTML = `<option value="all">Trạng thái: Tất cả</option>` +
+        opts.map(st => `<option value="${st}">${st}</option>`).join("");
+      sel.value = "all";
+    }
+
+    function switchScreen(screenKey) {
+      activeScreen = screenKey;
+      currentPage = 1;
+      for (const k of ["payment", "deposit", "receipt", "disburse"]) {
+        const sEl = document.getElementById(`sideLink_${k}`);
+        if (sEl) sEl.classList.toggle("active", k === screenKey);
+        const mobEl = document.getElementById(`mobTab_${k}`);
+        if (mobEl) mobEl.classList.toggle("active", k === screenKey);
+      }
+      toggleMobileSidebar(false);
+      const meta = TYPE_META[screenKey];
+      document.getElementById("breadcrumbCurrent").textContent = meta.label;
+      document.getElementById("mainPageTitle").textContent = meta.title;
+      document.getElementById("mainPageSub").textContent = meta.sub;
+      document.getElementById("mainCreateBtn").innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Tạo ${meta.title.toLowerCase()}
+      `;
+      populateStatusFilter(screenKey);
+      renderAll();
+    }
+
+    function getFilteredVouchers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const dateF = document.getElementById("dateFilter").value;
+      const custF = document.getElementById("customerFilter").value;
+      const statusF = document.getElementById("statusFilter").value;
+
+      document.getElementById("dateWrap").classList.toggle("active-filter", dateF !== "all");
+      document.getElementById("customerWrap").classList.toggle("active-filter", custF !== "all");
+      document.getElementById("statusWrap").classList.toggle("active-filter", statusF !== "all");
+
+      return vouchers.filter(v => {
+        if (v.type !== activeScreen) return false;
+        if (q && !`${v.code} ${v.customer} ${v.note}`.toLowerCase().includes(q)) return false;
+        if (dateF === "today" && v.date !== "2026-12-07") return false;
+        if (dateF === "3days" && v.date < "2026-12-05") return false;
+        if (custF !== "all" && v.customer !== custF) return false;
+        if (statusF !== "all" && getDisplayStatus(v) !== statusF) return false;
+        return true;
+      });
+    }
+
+    function handleFilterChange() { currentPage = 1; renderAll(); }
+    function handlePageSizeChange() { pageSize = Number(document.getElementById("pageSizeSelect").value); currentPage = 1; renderAll(); }
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("dateFilter").value = "all";
+      document.getElementById("customerFilter").value = "all";
+      document.getElementById("statusFilter").value = "all";
+      currentPage = 1;
+      renderAll();
+      showToast("Đã đặt lại bộ lọc");
+    }
+
+    // ================= RENDER SCREEN TABS, METRICS & TABLE =================
+    function renderScreenTabs() {
+      const keys = Object.keys(TYPE_META);
+      document.getElementById("screenTabs").innerHTML = keys.map(k => {
+        const cnt = vouchers.filter(v => v.type === k).length;
+        return `
+          <button type="button" class="seg-tab ${activeScreen === k ? "active" : ""}" onclick="switchScreen('${k}')">
+            ${TYPE_META[k].label}
+            <span class="seg-count tabular">${cnt}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openAddTypeModal() {
+      document.getElementById("newTypeName").value = "";
+      document.getElementById("newTypePrefix").value = "";
+      document.getElementById("addTypeModal").classList.add("open");
+      setTimeout(() => document.getElementById("newTypeName")?.focus(), 40);
+    }
+
+    function saveNewVoucherType() {
+      const name = document.getElementById("newTypeName").value.trim();
+      const prefix = document.getElementById("newTypePrefix").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!name || !prefix) {
+        showToast("Vui lòng nhập tên loại phiếu và mã tiền tố");
+        return;
+      }
+      const key = "custom_" + Date.now();
+      const meta = {
+        label: name,
+        codeLabel: `Mã ${name.toLowerCase()}`,
+        prefix,
+        title: name,
+        sub: `Quản lý danh sách ${name.toLowerCase()} do bạn tạo`,
+        pillClass: "status-active",
+        isCustom: true,
+        creator: getCurrentCreator()
+      };
+      TYPE_META[key] = meta;
+      try {
+        const saved = JSON.parse(localStorage.getItem("asa_custom_types_v1") || "{}");
+        saved[key] = meta;
+        localStorage.setItem("asa_custom_types_v1", JSON.stringify(saved));
+      } catch (e) {}
+      closeModal("addTypeModal");
+      populateVoucherTypeOptions();
+      switchScreen(key);
+      showToast(`Đã thêm loại phiếu mới: ${name}`);
+    }
+
+    function renderAll() {
+      renderScreenTabs();
+      const filtered = getFilteredVouchers();
+      const hideDiff = activeScreen === "deposit" || activeScreen === "receipt" || !!(TYPE_META[activeScreen] && TYPE_META[activeScreen].isCustom);
+      document.getElementById("thCode").textContent = TYPE_META[activeScreen].codeLabel;
+      document.getElementById("thDiff").style.display = hideDiff ? "none" : "";
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(start, start + pageSize);
+
+      const tbody = document.getElementById("voucherTableBody");
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${hideDiff ? 8 : 9}" class="empty-state">Chưa có phiếu nào phù hợp với điều kiện lọc.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageItems.map(v => {
+          const ro = isReadOnlyStatus(v.status);
+          const displaySt = getDisplayStatus(v);
+          const meta = TYPE_META[v.type];
+          const diffDisplay = (v.type === "payment" || v.type === "disburse")
+            ? (v.diff < 0
+                ? `<span style="color:var(--green-ink);font-weight:600;">Tiền dư ${fmtMoney(Math.abs(v.diff))}</span>`
+                : (v.type === "payment"
+                    ? (v.diff > 0 && v.status === "Chưa thanh toán"
+                        ? `<span style="color:var(--amber-ink);font-weight:600;">Còn thiếu ${fmtMoney(v.diff)}</span>`
+                        : `<span style="color:var(--ink-secondary);">${fmtMoney(v.diff)}</span>`)
+                    : `<span style="color:var(--ink-muted);">0 ₫</span>`))
+            : `<span style="color:var(--ink-muted);">—</span>`;
+          return `
+            <tr onclick="openVoucherModal('${ro ? "view" : "update"}', ${v.id})">
+              <td>
+                <div class="cell-code tabular">${v.code}</div>
+                <div class="cell-sub">${v.creator}</div>
+              </td>
+              <td><span class="plate-pill">${meta.label}</span></td>
+              <td><div class="cell-primary">${v.customer}</div></td>
+              <td class="tabular" style="font-weight:500;">${v.dateLabel}</td>
+              <td class="num tabular" style="font-weight:600;">${fmtMoney(v.amount)}</td>
+              ${hideDiff ? "" : `<td class="num tabular">${diffDisplay}</td>`}
+              <td style="color:var(--ink-secondary); max-width:240px; white-space:normal; word-break:break-word; line-height:1.45;">${v.note || "—"}</td>
+              <td class="center"><span class="status-pill ${statusClass(displaySt)}">${displaySt}</span></td>
+              <td class="num" onclick="event.stopPropagation()">
+                <div class="row-actions">
+                  ${ro
+                    ? `<button class="icon-btn" style="background:var(--ocean-tint);color:var(--ocean);" onclick="openVoucherModal('view', ${v.id})" title="Xem chi tiết phiếu">
+                         <svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.75"/></svg>
+                       </button>`
+                    : `<button class="icon-btn" onclick="openVoucherModal('update', ${v.id})" title="Chỉnh sửa phiếu">
+                         <svg viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                       </button>`
+                  }
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const endIdx = Math.min(start + pageItems.length, filtered.length);
+      document.getElementById("pagSummary").textContent = filtered.length
+        ? `Hiển thị ${start + 1} – ${endIdx} trên tổng ${filtered.length} phiếu`
+        : `Hiển thị 0 phiếu`;
+
+      let pagHtml = `<button class="pag-btn" ${currentPage <= 1 ? "disabled" : ""} onclick="goPage(${currentPage - 1})">‹</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        pagHtml += `<button class="pag-btn ${p === currentPage ? "active" : ""}" onclick="goPage(${p})">${p}</button>`;
+      }
+      pagHtml += `<button class="pag-btn" ${currentPage >= totalPages ? "disabled" : ""} onclick="goPage(${currentPage + 1})">›</button>`;
+      document.getElementById("pagControls").innerHTML = pagHtml;
+    }
+
+    function goPage(p) { currentPage = p; renderAll(); }
+
+    // ================= MODAL CONTROLS =================
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // ================= UNIFIED VOUCHER MODAL =================
+    let customerPaidAmounts = [{ amount: 0, date: "2026-12-07", note: "" }];
+    let disburseAmounts = [{ amount: 0, date: "2026-12-07", note: "" }];
+
+    function getDisburseTotal() {
+      return disburseAmounts.reduce((s, r) => s + (Number(r && typeof r === "object" ? r.amount : r) || 0), 0);
+    }
+
+    function renderDisburseAmountsList() {
+      const wrap = document.getElementById("dsAmountsList");
+      if (!wrap) return;
+      const defDate = getDefaultPayDate();
+      const isView = modalMode === "view";
+      wrap.innerHTML = disburseAmounts.map((row, idx) => {
+        const amt = Number(row && typeof row === "object" ? row.amount : row) || 0;
+        const dt = (row && typeof row === "object" && row.date) ? row.date : defDate;
+        const nt = (row && typeof row === "object" && row.note) ? String(row.note).replace(/"/g, "&quot;") : "";
+        return `
+        <div class="multi-money-row" style="display:flex; align-items:center; gap:8px;">
+          <input class="input tabular" type="date" aria-label="Ngày chi" value="${dt}" ${isView ? "disabled" : ""}
+            onchange="disburseAmounts[${idx}].date = this.value"
+            style="width:154px; flex-shrink:0;" title="Ngày chi" />
+          <div class="apple-unit-wrap" style="width:210px; flex-shrink:0;">
+            <input class="input tabular" type="text" inputmode="numeric" placeholder="0" value="${amt > 0 ? fmtNum(amt) : ''}"
+              ${isView ? "disabled" : ""}
+              oninput="onDisburseAmountInput(${idx}, this)"
+              style="text-align:right;font-weight:700;color:var(--ocean);" />
+            <span class="apple-unit">₫</span>
+          </div>
+          <input class="input" type="text" placeholder="Ghi chú khoản chi..." value="${nt}" ${isView ? "disabled" : ""}
+            oninput="disburseAmounts[${idx}].note = this.value"
+            style="flex:1; min-width:160px;" />
+          ${!isView && disburseAmounts.length > 1 ? `<button type="button" class="icon-btn" onclick="removeDisburseAmountRow(${idx})" title="Xoá dòng" style="width:36px;height:36px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    function onDisburseAmountInput(idx, el) {
+      const raw = String(el.value || "").replace(/[^\d]/g, "");
+      const num = raw ? parseInt(raw, 10) : 0;
+      if (!disburseAmounts[idx] || typeof disburseAmounts[idx] !== "object") {
+        disburseAmounts[idx] = { amount: num, date: getDefaultPayDate(), note: "" };
+      } else {
+        disburseAmounts[idx].amount = num;
+      }
+      el.value = num > 0 ? fmtNum(num) : "";
+      renderVoucherSummary();
+    }
+
+    function addDisburseAmountRow() {
+      disburseAmounts.push({ amount: 0, date: getDefaultPayDate(), note: "" });
+      renderDisburseAmountsList();
+    }
+
+    function removeDisburseAmountRow(idx) {
+      disburseAmounts.splice(idx, 1);
+      if (disburseAmounts.length === 0) disburseAmounts = [{ amount: 0, date: getDefaultPayDate(), note: "" }];
+      renderDisburseAmountsList();
+      renderVoucherSummary();
+    }
+
+    function getDefaultPayDate() {
+      return document.getElementById("vmDate")?.value || "2026-12-07";
+    }
+
+    function normalizeCustomerPaidRows(rawArr, fallbackAmount, fallbackDate) {
+      const defDate = fallbackDate || getDefaultPayDate();
+      if (Array.isArray(rawArr) && rawArr.length > 0) {
+        return rawArr.map(r => (r && typeof r === "object")
+          ? { amount: Math.max(0, Number(r.amount) || 0), date: r.date || defDate, note: r.note || "" }
+          : { amount: Math.max(0, Number(r) || 0), date: defDate, note: "" });
+      }
+      return [{ amount: Math.max(0, Number(fallbackAmount) || 0), date: defDate, note: "" }];
+    }
+
+    function getCustomerPaidTotal() {
+      return customerPaidAmounts.reduce((s, r) => s + (Number(r && typeof r === "object" ? r.amount : r) || 0), 0);
+    }
+
+    function renderCustomerPaidList() {
+      const wrap = document.getElementById("vmCustomerPaidList");
+      if (!wrap) return;
+      const defDate = getDefaultPayDate();
+      const isView = modalMode === "view";
+      wrap.innerHTML = customerPaidAmounts.map((row, idx) => {
+        const amt = Number(row && typeof row === "object" ? row.amount : row) || 0;
+        const dt = (row && typeof row === "object" && row.date) ? row.date : defDate;
+        const nt = (row && typeof row === "object" && row.note) ? String(row.note).replace(/"/g, "&quot;") : "";
+        return `
+        <div class="multi-money-row" style="display:flex; align-items:center; gap:8px;">
+          <input class="input tabular" type="date" aria-label="Ngày thu tiền" value="${dt}" ${isView ? "disabled" : ""}
+            onchange="customerPaidAmounts[${idx}].date = this.value"
+            style="width:154px; flex-shrink:0;" title="Ngày thu tiền" />
+          <div class="apple-unit-wrap" style="width:210px; flex-shrink:0;">
+            <input class="input tabular" type="text" inputmode="numeric" placeholder="0" value="${amt > 0 ? fmtNum(amt) : ''}"
+              ${isView ? "disabled" : ""}
+              oninput="onCustomerPaidInput(${idx}, this)"
+              style="text-align:right;font-weight:700;color:var(--ocean);" />
+            <span class="apple-unit">₫</span>
+          </div>
+          <input class="input" type="text" placeholder="Ghi chú khoản thu (chuyển khoản, tiền mặt...)" value="${nt}" ${isView ? "disabled" : ""}
+            oninput="customerPaidAmounts[${idx}].note = this.value"
+            style="flex:1; min-width:160px;" />
+          ${!isView && customerPaidAmounts.length > 1 ? `<button type="button" class="icon-btn" onclick="removeCustomerPaidRow(${idx})" title="Xoá dòng" style="width:36px;height:36px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    function parseMoneyVal(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const raw = String(el.value || "").replace(/[^\d]/g, "");
+      return raw ? parseInt(raw, 10) : 0;
+    }
+
+    function onMoneyFieldInput(el) {
+      const raw = String(el.value || "").replace(/[^\d]/g, "");
+      const num = raw ? parseInt(raw, 10) : 0;
+      el.value = num > 0 ? fmtNum(num) : "";
+    }
+
+    function onCustomerPaidInput(idx, el) {
+      const raw = String(el.value || "").replace(/[^\d]/g, "");
+      const num = raw ? parseInt(raw, 10) : 0;
+      if (!customerPaidAmounts[idx] || typeof customerPaidAmounts[idx] !== "object") {
+        customerPaidAmounts[idx] = { amount: num, date: getDefaultPayDate(), note: "" };
+      } else {
+        customerPaidAmounts[idx].amount = num;
+      }
+      el.value = num > 0 ? fmtNum(num) : "";
+      renderVoucherSummary();
+    }
+
+    function addCustomerPaidRow() {
+      customerPaidAmounts.push({ amount: 0, date: getDefaultPayDate(), note: "" });
+      renderCustomerPaidList();
+    }
+
+    function removeCustomerPaidRow(idx) {
+      customerPaidAmounts.splice(idx, 1);
+      if (customerPaidAmounts.length === 0) customerPaidAmounts = [{ amount: 0, date: getDefaultPayDate(), note: "" }];
+      renderCustomerPaidList();
+      renderVoucherSummary();
+    }
+
+    function openVoucherModal(mode, voucherId = null) {
+      modalMode = mode;
+      activeVoucherId = voucherId;
+      populateVoucherTypeOptions();
+      const isView = mode === "view";
+      const isCreate = mode === "create";
+
+      if (isCreate) {
+        modalType = activeScreen;
+        document.getElementById("vmCodeBadge").style.display = "none";
+        document.getElementById("vmStatusBadge").style.display = "none";
+        document.getElementById("vmCustomer").value = "";
+        document.getElementById("vmDate").value = "2026-12-07";
+        document.getElementById("vmNote").value = "";
+        customerPaidAmounts = [{ amount: 0, date: "2026-12-07", note: "" }];
+        renderCustomerPaidList();
+        document.getElementById("dpAmount").value = fmtNum(50000000);
+        document.getElementById("rcAmount").value = fmtNum(10000000);
+        disburseAmounts = [{ amount: 0, date: "2026-12-07", note: "" }];
+        renderDisburseAmountsList();
+        surplusAction = "new_deposit";
+        for (const [contId, barId, txtId] of [
+          ["pmDocsContainer", "pmLoadDocsBar", "pmLoadDocsBtnText"],
+          ["rcDocsContainer", "rcLoadDocsBar", "rcLoadDocsBtnText"],
+          ["dsDocsContainer", "dsLoadDocsBar", "dsLoadDocsBtnText"]
+        ]) {
+          const cont = document.getElementById(contId);
+          const bar = document.getElementById(barId);
+          const btnTxt = document.getElementById(txtId);
+          if (cont) cont.style.display = "none";
+          if (bar) bar.style.display = "flex";
+          if (btnTxt) btnTxt.textContent = "Lấy danh sách chứng từ";
+        }
+        selectVoucherType(modalType, true);
+      } else {
+        for (const [contId, barId, txtId] of [
+          ["pmDocsContainer", "pmLoadDocsBar", "pmLoadDocsBtnText"],
+          ["rcDocsContainer", "rcLoadDocsBar", "rcLoadDocsBtnText"],
+          ["dsDocsContainer", "dsLoadDocsBar", "dsLoadDocsBtnText"]
+        ]) {
+          const cont = document.getElementById(contId);
+          const bar = document.getElementById(barId);
+          const btnTxt = document.getElementById(txtId);
+          if (cont) cont.style.display = "flex";
+          if (bar) bar.style.display = isView ? "none" : "flex";
+          if (btnTxt) btnTxt.textContent = "Ẩn danh sách chứng từ";
+        }
+        const v = vouchers.find(x => x.id === voucherId);
+        if (!v) return;
+        modalType = v.type;
+        document.getElementById("vmCodeBadge").style.display = isView ? "inline-flex" : "none";
+        document.getElementById("vmCodeBadge").textContent = v.code;
+        document.getElementById("vmCodeDisplay").value = v.code;
+        const stB = document.getElementById("vmStatusBadge");
+        const displaySt = getDisplayStatus(v);
+        stB.style.display = "inline-flex";
+        stB.textContent = displaySt;
+        stB.className = `status-pill ${statusClass(displaySt)}`;
+
+        document.getElementById("vmCustomer").value = v.customer;
+        document.getElementById("vmDate").value = v.date;
+        document.getElementById("vmNote").value = v.note || "";
+        customerPaidAmounts = normalizeCustomerPaidRows(v.customerPaidAmounts, v.customerPaidAmount, v.date);
+        renderCustomerPaidList();
+        document.getElementById("dpAmount").value = v.amount ? fmtNum(v.amount) : "";
+        document.getElementById("rcAmount").value = v.amount ? fmtNum(v.amount) : "";
+        disburseAmounts = normalizeCustomerPaidRows(v.disburseAmounts, v.amount, v.date);
+        renderDisburseAmountsList();
+        surplusAction = v.surplusAction === "refund_disburse" ? "refund_disburse" : "new_deposit";
+
+        if (modalType === "payment") {
+          loadPaymentDraftForExisting(v);
+        } else if (modalType === "receipt") {
+          loadCustomerReceiptData(v.customer, v.appliedOrders);
+        } else if (modalType === "disburse") {
+          try {
+            const latestTrips = JSON.parse(localStorage.getItem("asa_trips_v1") || "null");
+            if (Array.isArray(latestTrips) && latestTrips.length > 0) allTrips = latestTrips;
+          } catch (e) {}
+          populateModalPartnerOptions(true);
+          document.getElementById("vmCustomer").value = v.customer;
+          loadCustomerDisburseData(v.customer, v.appliedDeposits);
+        }
+        syncModalLayout();
+      }
+
+      document.getElementById("voucherModal").classList.add("open");
+    }
+
+    function selectVoucherType(type, silent = false) {
+      modalType = type;
+      const typeSel = document.getElementById("vmTypeSelect");
+      if (typeSel && TYPE_META[type]) typeSel.value = type;
+      populateStatusOptions(type);
+      if (modalMode === "create") {
+        syncVoucherCodeBtn();
+      } else {
+        generateVoucherCode(true);
+      }
+      if (type === "payment") {
+        loadCustomerPaymentData(document.getElementById("vmCustomer").value);
+      } else if (type === "receipt") {
+        loadCustomerReceiptData(document.getElementById("vmCustomer").value);
+      } else if (type === "disburse") {
+        try {
+          const latestTrips = JSON.parse(localStorage.getItem("asa_trips_v1") || "null");
+          if (Array.isArray(latestTrips) && latestTrips.length > 0) allTrips = latestTrips;
+        } catch (e) {}
+        loadCustomerDisburseData(document.getElementById("vmCustomer").value);
+      }
+      syncModalLayout();
+      if (!silent) showToast(`Đã chuyển sang loại phiếu: ${TYPE_META[type].label}`);
+    }
+
+    function populateStatusOptions() {}
+
+    function syncVoucherCodeBtn() {}
+
+    function generateVoucherCode(silent = false) {
+      const pref = TYPE_META[modalType].prefix;
+      const cnt = vouchers.filter(v => v.type === modalType).length + 1;
+      const dateStr = getCompactDate(document.getElementById("vmDate")?.value);
+      const code = `${pref}-${dateStr}-${String(cnt).padStart(2, "0")}`;
+      if (!silent) showToast(`Đã tạo mã phiếu: ${code}`);
+      return code;
+    }
+
+    function renderCustomerDebtBadges(customerName) {
+      const wrap = document.getElementById("vmCustomerDebtBadges");
+      if (!wrap) return;
+      const availDeps = vouchers.filter(v => isAvailableDeposit(v, customerName));
+      const depSum = availDeps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const unpaidOrds = unpaidSalesOrders.filter(o => !o.paid && o.customer === customerName);
+      const ordSum = unpaidOrds.reduce((a, b) => a + (Number(b.totalSell) || 0), 0);
+      const net = ordSum - depSum;
+      const netText = net > 0
+        ? `Cần thu ròng: <strong class="tabular">${fmtMoney(net)}</strong>`
+        : (net < 0 ? `Cọc đang dư: <strong class="tabular" style="color:var(--green-ink);">${fmtMoney(Math.abs(net))}</strong>` : `Công nợ cân bằng`);
+
+      wrap.innerHTML = `
+        <span class="debt-pill ocean">
+          <span class="dot"></span>
+          Tiền cọc còn hiệu lực: <strong class="tabular">${availDeps.length} phiếu (${fmtMoney(depSum)})</strong>
+        </span>
+        <span class="debt-pill">
+          <span class="dot" style="background:var(--amber-ink);"></span>
+          Đơn bán chờ thanh toán: <strong class="tabular">${unpaidOrds.length} đơn (${fmtMoney(ordSum)})</strong>
+        </span>
+        <span class="debt-pill">
+          ${netText}
+        </span>
+      `;
+    }
+
+    function onModalCustomerChange() {
+      if (modalMode === "view") return;
+      const cust = document.getElementById("vmCustomer").value;
+      renderCustomerDebtBadges(cust);
+      if (modalType === "payment") {
+        loadCustomerPaymentData(cust);
+        renderPaymentTables();
+        renderVoucherSummary();
+      } else if (modalType === "receipt") {
+        loadCustomerReceiptData(cust);
+        renderReceiptOrdersTable();
+      } else if (modalType === "disburse") {
+        loadCustomerDisburseData(cust);
+        renderDisburseDepositsTable();
+      }
+    }
+
+    function loadCustomerDisburseData(customerName, existingApplied = null) {
+      draftDisburseDepositChecks = {};
+      dsSourceFilter = "all";
+      const allItems = getAllDisburseSourcesForCustomer(customerName);
+      const prevCodes = existingApplied && existingApplied.length > 0
+        ? new Set(existingApplied.map(x => `${x.sourceType || "deposit"}:${x.code}`))
+        : null;
+      for (const it of allItems) {
+        draftDisburseDepositChecks[it.key] = prevCodes ? prevCodes.has(`${it.sourceType}:${it.code}`) : false;
+      }
+    }
+
+    function getAllDisburseSourcesForCustomer(cust) {
+      if (!cust) return [];
+      const items = [];
+      // 1. Đặt cọc chưa sử dụng (theo Khách hàng)
+      vouchers.filter(v => isAvailableDeposit(v, cust)).forEach(d => {
+        items.push({
+          key: `dep_${d.id}`,
+          refId: d.id,
+          sourceType: "deposit",
+          sourceLabel: "Đặt cọc",
+          code: d.code,
+          date: d.dateLabel,
+          amount: Number(d.amount) || 0,
+          note: d.note || ""
+        });
+      });
+      // 2. Phiếu thanh toán chưa chi (theo Khách hàng)
+      vouchers.filter(v => v.type === "payment" && !v.disbursed && v.customer === cust).forEach(p => {
+        items.push({
+          key: `pay_${p.id}`,
+          refId: p.id,
+          sourceType: "payment",
+          sourceLabel: "Phiếu thanh toán",
+          code: p.code,
+          date: p.dateLabel,
+          amount: Number(p.amount) || 0,
+          note: p.note || ""
+        });
+      });
+      // 3. Phiếu mua hàng lấy từ Chuyến xe chưa chi (theo Nhà cung cấp)
+      allTrips.filter(t => t.supplier === cust && !disbursedTripCodes.includes(t.code)).forEach(t => {
+        const amt = calcTripPurchaseTotal(t);
+        const goodsCount = (t.items || []).filter(it => !it.isWaste && it.catalogCode !== "RAC").length;
+        items.push({
+          key: `trip_${t.code}`,
+          refId: t.code,
+          sourceType: "trip",
+          sourceLabel: "Phiếu mua hàng",
+          code: t.code,
+          date: fmtDateDisplay(t.date),
+          amount: amt,
+          note: `Chuyến xe ${t.plate || "—"} · ${goodsCount} mặt hàng`
+        });
+      });
+      return items;
+    }
+
+    function getActiveDisburseDepositsForModal() {
+      if (modalMode === "view") {
+        const v = vouchers.find(x => x.id === activeVoucherId);
+        return (v && v.appliedDeposits)
+          ? v.appliedDeposits.map((d, i) => ({
+              key: `ro-ds-${i}`,
+              sourceType: d.sourceType || "deposit",
+              sourceLabel: d.sourceLabel || "Đặt cọc",
+              ...d,
+              checked: true
+            }))
+          : [];
+      }
+      const cust = document.getElementById("vmCustomer").value;
+      return getAllDisburseSourcesForCustomer(cust).map(it => ({
+        ...it,
+        checked: !!draftDisburseDepositChecks[it.key]
+      }));
+    }
+
+    function setDisburseSourceFilter(type) {
+      dsSourceFilter = type;
+      renderDisburseDepositsTable();
+    }
+
+    function renderDisburseDepositsTable() {
+      const isView = modalMode === "view";
+      const allItems = getActiveDisburseDepositsForModal();
+      const visibleItems = allItems;
+
+      const checkAllEl = document.getElementById("dsCheckAll");
+      if (checkAllEl) {
+        checkAllEl.disabled = isView || visibleItems.length === 0;
+        checkAllEl.checked = visibleItems.length > 0 && visibleItems.every(d => d.checked);
+      }
+
+      const pillStyle = (srcType) => {
+        if (srcType === "payment") return "background:#EFF6FF;color:#0066CC;";
+        if (srcType === "trip") return "background:#F0FDF4;color:#15803D;";
+        return "background:#FEF3C7;color:#B45309;";
+      };
+
+      const tbody = document.getElementById("dsDepositsBody");
+      if (visibleItems.length === 0) {
+        const emptyMsg = dsSourceFilter === "trip"
+          ? "Đối tác này hiện chưa có Chuyến xe (Phiếu mua hàng) nào chưa chi."
+          : "Không có chứng từ (Đặt cọc / Phiếu thanh toán / Phiếu mua hàng) phù hợp.";
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:18px;">${emptyMsg}</td></tr>`;
+      } else {
+        tbody.innerHTML = visibleItems.map(d => `
+          <tr class="${d.checked ? "selected-row" : ""}">
+            <td class="center">
+              <input type="checkbox" class="apple-check" ${d.checked ? "checked" : ""} ${isView ? "disabled" : ""}
+                onchange="toggleDisburseDepositCheck('${d.key}', this.checked)" />
+            </td>
+            <td><span class="status-pill" style="white-space:nowrap;${pillStyle(d.sourceType)}">${d.sourceLabel}</span></td>
+            <td><strong style="color:var(--ocean);white-space:nowrap;" class="tabular">${d.code}</strong></td>
+            <td class="tabular" style="color:var(--ink-secondary);">${d.date}</td>
+            <td class="num tabular"><strong>${fmtMoney(d.amount)}</strong></td>
+            <td style="color:var(--ink-secondary);">${d.note || "—"}</td>
+          </tr>
+        `).join("");
+      }
+      renderVoucherSummary();
+    }
+
+    function toggleDisburseDepositCheck(key, checked) {
+      draftDisburseDepositChecks[key] = checked;
+      renderDisburseDepositsTable();
+    }
+
+    function toggleAllDisburseDeposits(checked) {
+      const allItems = getActiveDisburseDepositsForModal();
+      const visibleItems = dsSourceFilter === "all" ? allItems : allItems.filter(it => it.sourceType === dsSourceFilter);
+      for (const d of visibleItems) draftDisburseDepositChecks[d.key] = checked;
+      renderDisburseDepositsTable();
+    }
+
+    function fillFullDisburseAmount() {
+      if (modalMode === "view") return;
+      const deps = getActiveDisburseDepositsForModal().filter(d => d.checked);
+      const depSum = deps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      if (depSum <= 0) {
+        showToast("Vui lòng chọn ít nhất 1 chứng từ trước");
+        return;
+      }
+      disburseAmounts = [{ amount: depSum, date: getDefaultPayDate(), note: "" }];
+      renderDisburseAmountsList();
+      renderVoucherSummary();
+      showToast(`Đã điền chi hết ${fmtMoney(depSum)}`);
+    }
+
+    // Load unused deposits & unpaid sales orders for customer (no auto-check on create)
+    function loadCustomerPaymentData(customerName) {
+      draftDepositChecks = {};
+      draftReceiptChecks = {};
+      const custOrders = unpaidSalesOrders.filter(o => !o.paid && o.customer === customerName);
+      draftOrderRows = custOrders.map(o => ({
+        code: o.code,
+        date: o.date,
+        totalSell: o.totalSell,
+        checked: false,
+        payAmount: o.totalSell,
+        note: ""
+      }));
+    }
+
+    function loadPaymentDraftForExisting(v) {
+      draftDepositChecks = {};
+      draftReceiptChecks = {};
+      const unusedDeps = vouchers.filter(d => isAvailableDeposit(d, v.customer));
+      const prevCodes = new Set((v.appliedDeposits || []).map(x => x.code));
+      for (const d of unusedDeps) draftDepositChecks[d.id] = prevCodes.has(d.code);
+
+      const unusedRecs = vouchers.filter(r => isAvailableReceipt(r, v.customer));
+      const prevRecCodes = new Set((v.appliedReceipts || []).map(x => x.code));
+      for (const r of unusedRecs) draftReceiptChecks[r.id] = prevRecCodes.has(r.code);
+
+      if (modalMode === "view") {
+        draftOrderRows = (v.paidOrders || []).map(po => ({ ...po, checked: true }));
+      } else {
+        const custOrders = unpaidSalesOrders.filter(o => !o.paid && o.customer === v.customer);
+        draftOrderRows = custOrders.map(o => {
+          const prev = (v.paidOrders || []).find(p => p.code === o.code);
+          return {
+            code: o.code,
+            date: o.date,
+            totalSell: o.totalSell,
+            checked: !!prev,
+            payAmount: prev ? Math.min(prev.payAmount, o.totalSell) : o.totalSell,
+            note: prev ? prev.note : ""
+          };
+        });
+      }
+    }
+
+    function syncModalLayout() {
+      const isView = modalMode === "view";
+      const isCreate = modalMode === "create";
+      const meta = TYPE_META[modalType];
+      const v = activeVoucherId ? vouchers.find(x => x.id === activeVoucherId) : null;
+
+      const isCustom = !!(meta && meta.isCustom);
+      const isReceipt = modalType === "receipt";
+      const modalHeadingTitle = meta ? meta.title : "Phiếu Thanh toán / Đặt cọc";
+      document.getElementById("vmTitle").textContent =
+        isView ? `Chi tiết ${modalHeadingTitle}` : (isCreate ? `Tạo ${modalHeadingTitle}` : `Chỉnh sửa ${modalHeadingTitle}`);
+      const isEdit = modalMode === "update";
+      const typeFieldWrap = document.getElementById("vmTypeFieldWrap");
+      if (typeFieldWrap) {
+        typeFieldWrap.style.display = "flex";
+        const typeSel = document.getElementById("vmTypeSelect");
+        if (typeSel && TYPE_META[modalType]) {
+          typeSel.value = modalType;
+          typeSel.disabled = isEdit;
+        }
+      }
+      const dpTitleEl = document.getElementById("dpSectionTitle");
+      const dpLabelEl = document.getElementById("dpAmountLabel");
+      if (dpTitleEl) dpTitleEl.textContent = isReceipt ? "Số tiền thu" : (isCustom ? `Số tiền ${meta.label}` : "Số tiền đặt cọc");
+      if (dpLabelEl) dpLabelEl.innerHTML = (isReceipt ? "Số tiền thu (₫)" : (isCustom ? `Số tiền ${meta.label} (₫)` : "Số tiền đặt cọc (₫)")) + ` <span class="req">*</span>`;
+      const codeFieldWrap = document.getElementById("vmCodeFieldWrap");
+      if (codeFieldWrap) {
+        codeFieldWrap.style.display = isEdit ? "flex" : "none";
+        document.getElementById("vmCodeFieldLabel").textContent = meta.codeLabel;
+        if (v) document.getElementById("vmCodeDisplay").value = v.code;
+      }
+      const genEditable = document.getElementById("vmGeneralEditable");
+      if (genEditable) {
+        genEditable.style.gridTemplateColumns = isEdit ? "1fr 1fr 1.4fr 1fr" : "1fr 1.4fr 1fr";
+      }
+      const custLbl = document.getElementById("vmCustomerLabel");
+      if (custLbl) {
+        custLbl.innerHTML = (modalType === "disburse" ? "Khách hàng / Nhà cung cấp" : "Khách hàng") + ` <span class="req">*</span>`;
+      }
+      if (!isView) {
+        populateModalPartnerOptions(modalType === "disburse");
+      }
+      document.getElementById("vmSubtitle").textContent =
+        isView ? "Phiếu đã hoàn tất · Chế độ chỉ xem thông tin" : meta.sub;
+      document.getElementById("vmGeneralTitle").textContent = "Thông tin phiếu";
+      document.getElementById("vmDateLabel").innerHTML =
+        (modalType === "deposit" ? "Ngày đặt cọc" : (modalType === "disburse" ? "Ngày chi" : (isReceipt ? "Ngày thu tiền" : "Ngày thanh toán"))) + ` <span class="req">*</span>`;
+
+      document.getElementById("vmGeneralEditable").style.display = isView ? "none" : "grid";
+      document.getElementById("vmGeneralReadonly").style.display = isView ? "grid" : "none";
+      const addPaidBtn = document.getElementById("vmAddCustomerPaidBtn");
+      if (addPaidBtn) addPaidBtn.style.display = isView ? "none" : "inline-flex";
+      const depHead = document.getElementById("pmDepositsHeading");
+      if (depHead) depHead.textContent = isView ? "Phiếu đặt cọc đã áp dụng" : "Phiếu đặt cọc chưa sử dụng";
+      const recHead = document.getElementById("pmReceiptsHeading");
+      if (recHead) recHead.textContent = isView ? "Phiếu thu tiền đã áp dụng" : "Phiếu thu tiền chưa sử dụng";
+      const ordHead = document.getElementById("pmOrdersHeading");
+      if (ordHead) ordHead.textContent = isView ? "Danh sách phiếu bán hàng đã thanh toán" : "Danh sách phiếu bán hàng chưa thanh toán";
+      document.getElementById("vmNoteEditableWrap").style.display = modalType === "payment" ? "flex" : "none";
+      document.getElementById("vmNoteReadonlyWrap").style.display = "none";
+      const noteInp = document.getElementById("vmNote");
+      if (noteInp) noteInp.disabled = isView;
+      const custPaidWrap = document.getElementById("vmCustomerPaidWrap");
+      if (custPaidWrap) custPaidWrap.style.display = modalType === "payment" ? "flex" : "none";
+
+      if (isView && v) {
+        document.getElementById("vmGeneralReadonly").innerHTML = `
+          <div><div class="info-item-label">Loại phiếu</div><div><span class="plate-pill">${meta.label}</span></div></div>
+          <div><div class="info-item-label">${meta.codeLabel}</div><div class="info-item-val ocean tabular">${v.code}</div></div>
+          <div><div class="info-item-label">Khách hàng</div><div class="info-item-val">${v.customer}</div></div>
+          <div><div class="info-item-label">Ngày lập</div><div class="info-item-val tabular">${v.dateLabel}</div></div>
+        `;
+        document.getElementById("vmNoteReadonlyWrap").innerHTML = `<strong>Ghi chú:</strong> ${v.note || "Không có ghi chú"}`;
+      }
+
+      renderCustomerDebtBadges(isView && v ? v.customer : document.getElementById("vmCustomer").value);
+
+      const isCustomType = !!(TYPE_META[modalType] && TYPE_META[modalType].isCustom);
+      document.getElementById("paneDeposit").style.display = (modalType === "deposit" || isCustomType) ? "flex" : "none";
+      document.getElementById("paneReceipt").style.display = modalType === "receipt" ? "flex" : "none";
+      document.getElementById("paneDisburse").style.display = modalType === "disburse" ? "flex" : "none";
+      document.getElementById("panePayment").style.display = modalType === "payment" ? "flex" : "none";
+
+      if (modalType === "deposit" || isCustomType) {
+        document.getElementById("dpAmount").disabled = isView;
+      } else if (modalType === "receipt") {
+        document.getElementById("rcAmount").disabled = isView;
+        renderReceiptOrdersTable();
+      } else if (modalType === "disburse") {
+        renderDisburseAmountsList();
+        const fillBtn = document.getElementById("dsFillFullBtn");
+        if (fillBtn) fillBtn.style.display = isView ? "none" : "inline-flex";
+        const addDsBtn = document.getElementById("dsAddAmountBtn");
+        if (addDsBtn) addDsBtn.style.display = isView ? "none" : "inline-flex";
+        renderDisburseDepositsTable();
+      } else {
+        renderPaymentTables();
+      }
+
+      // Footer
+      const footAct = document.getElementById("vmFooterActions");
+      const footNote = document.getElementById("vmFooterNote");
+      if (isView) {
+        footNote.textContent = "Phiếu đã hoàn tất / sử dụng · Chế độ chỉ xem";
+        footAct.innerHTML = `<button class="btn btn-primary" onclick="closeModal('voucherModal')">Đóng</button>`;
+      } else {
+        footNote.textContent = modalType === "payment"
+          ? "Tiền đặt cọc dư sẽ tự động sinh phiếu đặt cọc mới hoặc phiếu chi theo lựa chọn của bạn"
+          : (modalType === "deposit"
+              ? "Phiếu đặt cọc không cần chọn phiếu bán hàng"
+              : (modalType === "receipt"
+                  ? "Ghi nhận phiếu thu tiền từ khách hàng"
+                  : "Tiền chi sẽ trừ từ các phiếu đặt cọc đã chọn; phần tiền thừa sẽ tự động tạo 1 phiếu đặt cọc mới"));
+        const finalizeLabel = modalType === "payment"
+          ? "Chốt đã thanh toán"
+          : (modalType === "deposit" ? "Xác nhận đã cọc" : (modalType === "receipt" ? "Xác nhận đã thu" : "Chốt hoàn tất"));
+        footAct.innerHTML = isCreate
+          ? `
+            <button class="btn btn-neutral" onclick="closeModal('voucherModal')">Huỷ bỏ</button>
+            <button class="btn btn-primary" id="vmPrimarySaveBtn" onclick="saveVoucher(true)">Lưu & Tạo ${meta.title}</button>
+          `
+          : `
+            <button class="btn btn-neutral" onclick="closeModal('voucherModal')">Huỷ bỏ</button>
+            <button class="btn btn-primary" id="vmPrimarySaveBtn" onclick="saveVoucher(true)">${finalizeLabel}</button>
+          `;
+      }
+
+      renderVoucherSummary();
+    }
+
+    function togglePaymentDocs() {
+      const docsCont = document.getElementById("pmDocsContainer");
+      const btnText = document.getElementById("pmLoadDocsBtnText");
+      if (!docsCont) return;
+      const isHidden = docsCont.style.display === "none" || docsCont.style.display === "";
+      if (isHidden && !document.getElementById("vmCustomer").value) {
+        showToast("Vui lòng chọn khách hàng trước khi lấy danh sách chứng từ");
+        return;
+      }
+      docsCont.style.display = isHidden ? "flex" : "none";
+      if (btnText) btnText.textContent = isHidden ? "Ẩn danh sách chứng từ" : "Lấy danh sách chứng từ";
+      if (isHidden) {
+        renderPaymentTables();
+        renderVoucherSummary();
+      }
+    }
+
+    function toggleDisburseDocs() {
+      const docsCont = document.getElementById("dsDocsContainer");
+      const btnText = document.getElementById("dsLoadDocsBtnText");
+      if (!docsCont) return;
+      const isHidden = docsCont.style.display === "none" || docsCont.style.display === "";
+      if (isHidden && !document.getElementById("vmCustomer").value) {
+        showToast("Vui lòng chọn khách hàng / nhà cung cấp trước khi lấy danh sách chứng từ");
+        return;
+      }
+      docsCont.style.display = isHidden ? "flex" : "none";
+      if (btnText) btnText.textContent = isHidden ? "Ẩn danh sách chứng từ" : "Lấy danh sách chứng từ";
+      if (isHidden) {
+        renderDisburseDepositsTable();
+        renderVoucherSummary();
+      }
+    }
+
+    function toggleReceiptDocs() {
+      const docsCont = document.getElementById("rcDocsContainer");
+      const btnText = document.getElementById("rcLoadDocsBtnText");
+      if (!docsCont) return;
+      const isHidden = docsCont.style.display === "none" || docsCont.style.display === "";
+      if (isHidden && !document.getElementById("vmCustomer").value) {
+        showToast("Vui lòng chọn khách hàng trước khi lấy danh sách chứng từ");
+        return;
+      }
+      docsCont.style.display = isHidden ? "flex" : "none";
+      if (btnText) btnText.textContent = isHidden ? "Ẩn danh sách chứng từ" : "Lấy danh sách chứng từ";
+      if (isHidden) {
+        renderReceiptOrdersTable();
+        renderVoucherSummary();
+      }
+    }
+
+    function loadCustomerReceiptData(customerName, existingApplied = null) {
+      draftReceiptOrderChecks = {};
+      if (Array.isArray(existingApplied)) {
+        for (const o of existingApplied) draftReceiptOrderChecks[o.code] = true;
+      }
+    }
+
+    function getActiveReceiptOrdersForModal() {
+      if (modalMode === "view") {
+        const v = vouchers.find(x => x.id === activeVoucherId);
+        return (v && v.appliedOrders) ? v.appliedOrders.map(o => ({ ...o, checked: true })) : [];
+      }
+      const cust = document.getElementById("vmCustomer").value;
+      return unpaidSalesOrders
+        .filter(o => !o.paid && o.customer === cust)
+        .map(o => ({ code: o.code, date: o.date, totalSell: o.totalSell, note: o.note || "", checked: !!draftReceiptOrderChecks[o.code] }));
+    }
+
+    function renderReceiptOrdersTable() {
+      const isView = modalMode === "view";
+      const rows = getActiveReceiptOrdersForModal();
+      const checkAll = document.getElementById("rcOrdCheckAll");
+      if (checkAll) {
+        checkAll.disabled = isView || rows.length === 0;
+        checkAll.checked = rows.length > 0 && rows.every(r => r.checked);
+      }
+      const body = document.getElementById("rcOrdersBody");
+      if (body) {
+        if (rows.length === 0) {
+          body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:18px;">Khách hàng này không còn phiếu bán hàng chưa thanh toán.</td></tr>`;
+        } else {
+          body.innerHTML = rows.map(o => `
+            <tr class="${o.checked ? "selected-row" : ""}">
+              <td class="center">
+                <input type="checkbox" class="apple-check" ${o.checked ? "checked" : ""} ${isView ? "disabled" : ""}
+                  onchange="toggleReceiptOrderCheck('${o.code}', this.checked)" />
+              </td>
+              <td><strong style="color:var(--ocean);" class="tabular">${o.code}</strong></td>
+              <td class="tabular" style="color:var(--ink-secondary);">${o.date}</td>
+              <td class="num tabular"><strong>${fmtMoney(o.totalSell)}</strong></td>
+              <td style="color:var(--ink-secondary);">${o.note || "—"}</td>
+            </tr>
+          `).join("");
+        }
+      }
+      renderVoucherSummary();
+    }
+
+    function toggleReceiptOrderCheck(code, checked) {
+      draftReceiptOrderChecks[code] = checked;
+      renderReceiptOrdersTable();
+    }
+
+    function toggleAllReceiptOrders(checked) {
+      for (const r of getActiveReceiptOrdersForModal()) draftReceiptOrderChecks[r.code] = checked;
+      renderReceiptOrdersTable();
+    }
+
+    // ================= PAYMENT TABLES (DEPOSITS + RECEIPTS + UNPAID SALES ORDERS) =================
+    function getActiveDepositsForModal() {
+      if (modalMode === "view") {
+        const v = vouchers.find(x => x.id === activeVoucherId);
+        return (v && v.appliedDeposits) ? v.appliedDeposits.map((d, i) => ({ id: `ro-${i}`, ...d, checked: true })) : [];
+      }
+      const cust = document.getElementById("vmCustomer").value;
+      return vouchers
+        .filter(v => isAvailableDeposit(v, cust))
+        .map(d => ({ id: d.id, code: d.code, date: d.dateLabel, amount: d.amount, note: d.note, checked: !!draftDepositChecks[d.id] }));
+    }
+
+    function getActiveReceiptsForModal() {
+      if (modalMode === "view") {
+        const v = vouchers.find(x => x.id === activeVoucherId);
+        return (v && v.appliedReceipts) ? v.appliedReceipts.map((r, i) => ({ id: `ro-rec-${i}`, ...r, checked: true })) : [];
+      }
+      const cust = document.getElementById("vmCustomer").value;
+      return vouchers
+        .filter(v => isAvailableReceipt(v, cust))
+        .map(r => ({ id: r.id, code: r.code, date: r.dateLabel, amount: r.amount, note: r.note, checked: !!draftReceiptChecks[r.id] }));
+    }
+
+    function renderPaymentTables() {
+      const isView = modalMode === "view";
+      const deps = getActiveDepositsForModal();
+      const recs = getActiveReceiptsForModal();
+      const totalRows = deps.length + recs.length + draftOrderRows.length;
+      const allChecked = totalRows > 0 &&
+        deps.every(d => d.checked) &&
+        recs.every(r => r.checked) &&
+        draftOrderRows.every(o => o.checked);
+
+      const unifiedAll = document.getElementById("pmUnifiedCheckAll");
+      if (unifiedAll) {
+        unifiedAll.disabled = isView || totalRows === 0;
+        unifiedAll.checked = allChecked;
+      }
+
+      const tbody = document.getElementById("pmUnifiedBody");
+      if (tbody) {
+        if (totalRows === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:20px;">Khách hàng này chưa có chứng từ (Đặt cọc / Phiếu thu tiền / Phiếu bán hàng) nào.</td></tr>`;
+        } else {
+          const depRowsHtml = deps.map(d => `
+            <tr class="${d.checked ? "selected-row" : ""}">
+              <td class="center">
+                <input type="checkbox" class="apple-check" ${d.checked ? "checked" : ""} ${isView ? "disabled" : ""}
+                  onchange="toggleDepositCheck(${d.id}, this.checked)" />
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <span class="status-pill" style="background:#FEF3C7;color:#B45309;flex-shrink:0;">Đặt cọc</span>
+                  <strong style="color:var(--ocean);white-space:nowrap;" class="tabular">${d.code}</strong>
+                </div>
+              </td>
+              <td class="tabular" style="color:var(--ink-secondary);white-space:nowrap;">${d.date}</td>
+              <td class="num tabular"><strong>${fmtMoney(d.amount)}</strong></td>
+              <td class="num tabular" style="color:var(--ink-muted);">—</td>
+              <td style="color:var(--ink-secondary);">${d.note || "—"}</td>
+            </tr>
+          `).join("");
+
+          const recRowsHtml = recs.map(r => `
+            <tr class="${r.checked ? "selected-row" : ""}">
+              <td class="center">
+                <input type="checkbox" class="apple-check" ${r.checked ? "checked" : ""} ${isView ? "disabled" : ""}
+                  onchange="toggleReceiptCheck(${r.id}, this.checked)" />
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <span class="status-pill" style="background:#DCFCE7;color:#15803D;flex-shrink:0;">Phiếu thu tiền</span>
+                  <strong style="color:var(--green-ink);white-space:nowrap;" class="tabular">${r.code}</strong>
+                </div>
+              </td>
+              <td class="tabular" style="color:var(--ink-secondary);white-space:nowrap;">${r.date}</td>
+              <td class="num tabular"><strong>${fmtMoney(r.amount)}</strong></td>
+              <td class="num tabular" style="color:var(--ink-muted);">—</td>
+              <td style="color:var(--ink-secondary);">${r.note || "—"}</td>
+            </tr>
+          `).join("");
+
+          const ordRowsHtml = draftOrderRows.map((o, idx) => `
+            <tr class="${o.checked ? "selected-row" : ""}">
+              <td class="center">
+                <input type="checkbox" class="apple-check" ${o.checked ? "checked" : ""} ${isView ? "disabled" : ""}
+                  onchange="toggleOrderRow(${idx}, this.checked)" />
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <span class="status-pill" style="background:#EFF6FF;color:#0066CC;flex-shrink:0;">Phiếu bán hàng</span>
+                  <strong style="color:var(--ocean);white-space:nowrap;" class="tabular">${o.code}</strong>
+                </div>
+              </td>
+              <td class="tabular" style="color:var(--ink-secondary);white-space:nowrap;">${o.date}</td>
+              <td class="num tabular" style="color:var(--ink-muted);">—</td>
+              <td class="num tabular"><strong style="color:var(--ocean);">${fmtMoney(o.totalSell)}</strong></td>
+              <td>
+                ${isView
+                  ? `<span style="color:var(--ink-secondary);">${o.note || "—"}</span>`
+                  : `<input class="cell-input" type="text" placeholder="Ghi chú đơn..." value="${o.note || ""}" oninput="draftOrderRows[${idx}].note = this.value" />`
+                }
+              </td>
+            </tr>
+          `).join("");
+
+          tbody.innerHTML = depRowsHtml + recRowsHtml + ordRowsHtml;
+        }
+      }
+
+      renderVoucherSummary();
+    }
+
+    function toggleAllPaymentUnified(checked) {
+      for (const d of getActiveDepositsForModal()) draftDepositChecks[d.id] = checked;
+      for (const r of getActiveReceiptsForModal()) draftReceiptChecks[r.id] = checked;
+      for (const o of draftOrderRows) o.checked = checked;
+      renderPaymentTables();
+    }
+
+    function toggleDepositCheck(depId, checked) {
+      draftDepositChecks[depId] = checked;
+      renderPaymentTables();
+    }
+
+    function toggleAllPaymentDeposits(checked) {
+      const deps = getActiveDepositsForModal();
+      for (const d of deps) draftDepositChecks[d.id] = checked;
+      renderPaymentTables();
+    }
+
+    function toggleReceiptCheck(recId, checked) {
+      draftReceiptChecks[recId] = checked;
+      renderPaymentTables();
+    }
+
+    function toggleAllPaymentReceipts(checked) {
+      const recs = getActiveReceiptsForModal();
+      for (const r of recs) draftReceiptChecks[r.id] = checked;
+      renderPaymentTables();
+    }
+
+    function toggleAllPaymentOrders(checked) {
+      for (const o of draftOrderRows) {
+        o.checked = checked;
+      }
+      renderPaymentTables();
+    }
+
+    function toggleOrderRow(idx, checked) {
+      draftOrderRows[idx].checked = checked;
+      renderPaymentTables();
+    }
+
+    function setSurplusAction(act) {
+      surplusAction = act;
+      document.getElementById("radCardNewDep").classList.toggle("active", act === "new_deposit");
+      document.getElementById("radCardRefund").classList.toggle("active", act === "refund_disburse");
+      document.querySelector(`input[name="surplusAction"][value="${act}"]`).checked = true;
+    }
+
+    function renderVoucherSummary() {
+      const strip = document.getElementById("vmSummaryStrip");
+      const saveBtn = document.getElementById("vmPrimarySaveBtn");
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.title = "";
+      }
+
+      if (modalType === "receipt") {
+        const rcAmt = parseMoneyVal("rcAmount");
+        const chosenOrds = getActiveReceiptOrdersForModal().filter(o => o.checked);
+        const ordSum = chosenOrds.reduce((a, b) => a + (Number(b.totalSell) || 0), 0);
+        const badge = document.getElementById("rcOrdersSumBadge");
+        if (badge) badge.textContent = `Tổng chứng từ đã chọn (${chosenOrds.length} đơn): ${fmtMoney(ordSum)}`;
+        if (saveBtn) {
+          const ok = rcAmt > 0;
+          saveBtn.disabled = !ok;
+          saveBtn.title = ok ? "" : "Vui lòng nhập số tiền thu lớn hơn 0";
+        }
+        let diffLabel = "Thu trực tiếp";
+        let diffHtml = `<span class="sum-v big tabular">${fmtMoney(rcAmt)}</span>`;
+        let diffSub = "Thu tiền từ khách hàng";
+        if (ordSum > 0) {
+          const bal = rcAmt - ordSum;
+          if (bal < 0) {
+            diffLabel = "Còn thiếu";
+            diffHtml = `<span class="sum-v tabular" style="color:var(--amber-ink);">${fmtMoney(Math.abs(bal))}</span>`;
+            diffSub = "Thu chưa đủ tổng chứng từ đã chọn";
+          } else if (bal > 0) {
+            diffLabel = "Thu dư (tạo cọc mới)";
+            diffHtml = `<span class="sum-v green tabular">+ ${fmtMoney(bal)}</span>`;
+            diffSub = "Tự động tạo 1 phiếu đặt cọc mới cho phần dư";
+          } else {
+            diffLabel = "Thu đủ";
+            diffHtml = `<span class="sum-v green tabular">0 ₫</span>`;
+            diffSub = "Khớp đúng tổng chứng từ đã chọn";
+          }
+        }
+        strip.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+        strip.style.gap = "18px";
+        strip.innerHTML = `
+          <div class="sum-item"><span class="sum-k">Chứng từ đã chọn (${chosenOrds.length} đơn)</span><span class="sum-v tabular" style="color:var(--ocean);">${fmtMoney(ordSum)}</span><span class="sum-sub">Phiếu bán hàng đối soát</span></div>
+          <div class="sum-item"><span class="sum-k">Số tiền thu</span><span class="sum-v tabular">${fmtMoney(rcAmt)}</span><span class="sum-sub">Số tiền thực thu</span></div>
+          <div class="sum-item right"><span class="sum-k">${diffLabel}</span>${diffHtml}<span class="sum-sub">${diffSub}</span></div>
+        `;
+        return;
+      }
+
+      if (modalType === "deposit" || (TYPE_META[modalType] && TYPE_META[modalType].isCustom)) {
+        const isCustom = !!(TYPE_META[modalType] && TYPE_META[modalType].isCustom);
+        const amount = parseMoneyVal("dpAmount");
+        const lbl = TYPE_META[modalType].label;
+        strip.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+        strip.style.gap = "18px";
+        strip.innerHTML = `
+          <div class="sum-item"><span class="sum-k">Loại phiếu</span><span class="sum-v">${lbl}</span><span class="sum-sub">${isCustom ? "Loại phiếu tuỳ chỉnh" : "Không gắn phiếu bán hàng"}</span></div>
+          <div class="sum-item"><span class="sum-k">Người phụ trách</span><span class="sum-v">${getCurrentCreator()}</span><span class="sum-sub">Gán tự động theo người tạo</span></div>
+          <div class="sum-item right"><span class="sum-k">Số tiền</span><span class="sum-v big tabular">${fmtMoney(amount)}</span><span class="sum-sub">${isCustom ? lbl : "Thu trước từ khách hàng"}</span></div>
+        `;
+        return;
+      }
+
+      if (modalType === "disburse") {
+        strip.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+        strip.style.gap = "18px";
+        const deps = getActiveDisburseDepositsForModal().filter(d => d.checked);
+        const depSum = deps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const amt = modalMode === "view"
+          ? (Number(vouchers.find(x => x.id === activeVoucherId)?.amount) || 0)
+          : getDisburseTotal();
+        const remain = depSum - amt;
+        const isValidDisburse = deps.length > 0 && amt > 0 && amt === depSum;
+        if (saveBtn) {
+          saveBtn.disabled = !isValidDisburse;
+          saveBtn.title = isValidDisburse ? "" : "Số tiền chi phải bằng đúng tổng chứng từ đã chọn";
+        }
+
+        const badge = document.getElementById("dsDepositSumBadge");
+        if (badge) badge.textContent = `Tổng đã chọn (${deps.length} chứng từ): ${fmtMoney(depSum)}`;
+
+        const box = document.getElementById("dsSurplusBox");
+        if (box) box.style.display = "none";
+
+        const remainHtml = remain > 0
+          ? `<span class="sum-v tabular" style="color:var(--amber-ink);">Thiếu ${fmtMoney(remain)}</span>`
+          : (remain < 0
+              ? `<span class="sum-v tabular" style="color:var(--amber-ink);">Vượt ${fmtMoney(Math.abs(remain))}</span>`
+              : `<span class="sum-v green tabular">0 ₫</span>`);
+        const remainSub = remain > 0
+          ? "Chưa đủ tổng tiền chứng từ đã chọn"
+          : (remain < 0 ? "Số tiền chi đang vượt tổng chứng từ đã chọn" : "Chi đủ số tiền chứng từ đã chọn");
+
+        strip.innerHTML = `
+          <div class="sum-item">
+            <span class="sum-k">Tổng chứng từ đã chọn (${deps.length})</span>
+            <span class="sum-v tabular" style="color:var(--ocean);">${fmtMoney(depSum)}</span>
+            <span class="sum-sub">Đặt cọc · Phiếu thanh toán · Phiếu mua hàng</span>
+          </div>
+          <div class="sum-item">
+            <span class="sum-k">Số tiền chi</span>
+            <span class="sum-v tabular">${fmtMoney(amt)}</span>
+            <span class="sum-sub">Chi từ các chứng từ đã chọn</span>
+          </div>
+          <div class="sum-item right">
+            <span class="sum-k">Số tiền còn thừa</span>
+            ${remainHtml}
+            <span class="sum-sub">${remainSub}</span>
+          </div>
+        `;
+        return;
+      }
+
+      // Payment calculation
+      const deps = getActiveDepositsForModal().filter(d => d.checked);
+      const depSum = deps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const recs = getActiveReceiptsForModal().filter(r => r.checked);
+      const recSum = recs.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const appliedCredit = depSum + recSum;
+      const chosenOrders = draftOrderRows.filter(o => o.checked);
+      const paySum = chosenOrders.reduce((a, b) => a + (Number(b.totalSell) || 0), 0);
+      const diff = paySum - appliedCredit; // > 0: khách trả thêm | < 0: đặt cọc & thu dư!
+      const customerPaid = modalMode === "view"
+        ? (Number(vouchers.find(x => x.id === activeVoucherId)?.customerPaidAmount) || 0)
+        : getCustomerPaidTotal();
+
+      document.getElementById("pmDepositSumBadge").textContent = `Cọc & Thu đã chọn: ${fmtMoney(appliedCredit)}`;
+      document.getElementById("pmOrdersSumBadge").textContent = `Phiếu bán đã chọn (${chosenOrders.length} đơn): ${fmtMoney(paySum)}`;
+
+      const surplusBox = document.getElementById("pmSurplusBox");
+      const surplusOpts = document.getElementById("pmSurplusOptions");
+      const totalIn = appliedCredit + customerPaid;
+      const netBalance = totalIn - paySum; // >= 0: bằng hoặc dư; < 0: còn thiếu
+
+      if (saveBtn) {
+        if (chosenOrders.length > 0 && netBalance < 0) {
+          saveBtn.disabled = true;
+          saveBtn.title = `Số tiền thanh toán chưa đủ (còn thiếu ${fmtMoney(Math.abs(netBalance))}). Chỉ cho phép thanh toán khi bằng hoặc dư`;
+        } else if (chosenOrders.length === 0 && customerPaid <= 0) {
+          saveBtn.disabled = true;
+          saveBtn.title = "Vui lòng nhập số tiền hoặc chọn phiếu bán hàng";
+        } else {
+          saveBtn.disabled = false;
+          saveBtn.title = "";
+        }
+      }
+
+      if (surplusBox) surplusBox.style.display = "none";
+
+      let diffLabel = netBalance > 0 ? "Tiền dư (tạo phiếu mới)" : "Chênh lệch";
+      let diffValHtml = netBalance > 0
+        ? `<span class="sum-v green tabular">+ ${fmtMoney(netBalance)}</span>`
+        : (netBalance < 0
+            ? `<span class="sum-v tabular" style="color:var(--amber-ink);">Thiếu ${fmtMoney(Math.abs(netBalance))}</span>`
+            : `<span class="sum-v green tabular">0 ₫</span>`);
+      let diffSub = netBalance > 0
+        ? (surplusAction === "new_deposit" ? "Sẽ tự tạo 1 phiếu đặt cọc mới" : "Sẽ tự tạo 1 phiếu chi trả tiền thừa")
+        : (netBalance < 0 ? "Chỉ thanh toán được khi bằng hoặc dư" : "Đã thanh toán đủ");
+
+      if (paySum === 0) {
+        if (customerPaid > 0) {
+          diffLabel = "Tạo Phiếu thu tiền";
+          diffValHtml = `<span class="sum-v green tabular">+ ${fmtMoney(customerPaid)}</span>`;
+          diffSub = "Tự động tạo phiếu thu tiền khách nhập";
+        } else if (appliedCredit > 0) {
+          diffLabel = "Cọc & Thu đang chọn";
+          diffValHtml = `<span class="sum-v tabular" style="color:var(--ocean);">${fmtMoney(appliedCredit)}</span>`;
+          diffSub = "Chưa chọn phiếu bán hàng";
+        } else {
+          diffValHtml = `<span class="sum-v tabular">0 ₫</span>`;
+          diffSub = "Chưa chọn phiếu bán hàng";
+        }
+      }
+
+      strip.style.gridTemplateColumns = "repeat(4, auto)";
+      strip.style.gap = "20px";
+      strip.innerHTML = `
+        <div class="sum-item">
+          <span class="sum-k">Tổng tiền thanh toán (${chosenOrders.length} đơn)</span>
+          <span class="sum-v tabular">${fmtMoney(paySum)}</span>
+          <span class="sum-sub">Từ các phiếu bán hàng đã tick chọn</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-k">Cọc & Thu áp dụng (${deps.length + recs.length} phiếu)</span>
+          <span class="sum-v tabular" style="color:var(--ocean);">${fmtMoney(appliedCredit)}</span>
+          <span class="sum-sub">Tự động khấu trừ từ cọc/thu chưa dùng</span>
+        </div>
+        <div class="sum-item">
+          <span class="sum-k">Tiền khách nhập</span>
+          <span class="sum-v tabular" style="color:${customerPaid > 0 ? 'var(--green-ink)' : 'var(--ink-primary)'};">${fmtMoney(customerPaid)}</span>
+          <span class="sum-sub">Tự động tạo phiếu thu tiền</span>
+        </div>
+        <div class="sum-item right">
+          <span class="sum-k">${diffLabel}</span>
+          ${diffValHtml}
+          <span class="sum-sub">${diffSub}</span>
+        </div>
+      `;
+    }
+
+    function createAutoReceipt({ customer, date, amount, sourceCode, note, creator, used = false }) {
+      const dateCompact = getCompactDate(date);
+      const cnt = vouchers.filter(v => v.type === "receipt").length + 1;
+      const code = `PT-${dateCompact}-${String(cnt).padStart(2, "0")}`;
+      vouchers.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000) + 10,
+        type: "receipt",
+        code,
+        status: "Đã thu",
+        used: !!used,
+        customer,
+        date,
+        dateLabel: fmtDateDisplay(date),
+        amount,
+        diff: 0,
+        sourceVoucherCode: sourceCode || "",
+        note: note || "",
+        creator: creator || getCurrentCreator()
+      });
+      return code;
+    }
+
+    // ================= SAVE VOUCHER (INCLUDING AUTO NEW DEPOSIT OR REFUND DISBURSEMENT!) =================
+    function saveVoucher(forceComplete = true) {
+      const existingVoucher = modalMode === "update" ? vouchers.find(x => x.id === activeVoucherId) : null;
+      const code = existingVoucher ? existingVoucher.code : generateVoucherCode(true);
+      const completeStatus = modalType === "payment"
+        ? "Đã thanh toán"
+        : (modalType === "deposit" ? "Đã cọc" : (modalType === "receipt" ? "Đã thu" : "Hoàn tất"));
+      const status = (modalMode === "create" || forceComplete) ? completeStatus : existingVoucher.status;
+      const customer = document.getElementById("vmCustomer").value;
+      const date = document.getElementById("vmDate").value;
+      const dateCompact = getCompactDate(date);
+      const note = document.getElementById("vmNote").value.trim();
+      const customerPaidAmount = getCustomerPaidTotal();
+
+      if (!customer) {
+        showToast("Vui lòng chọn khách hàng");
+        return;
+      }
+      if (!date) {
+        showToast("Vui lòng nhập ngày lập");
+        return;
+      }
+
+      const curCreator = getCurrentCreator();
+      if (modalType === "receipt") {
+        const amount = parseMoneyVal("rcAmount");
+        if (amount <= 0) { showToast("Vui lòng nhập số tiền thu lớn hơn 0"); return; }
+        const chosenOrds = getActiveReceiptOrdersForModal().filter(o => o.checked);
+        const ordSum = chosenOrds.reduce((a, b) => a + (Number(b.totalSell) || 0), 0);
+        const settledOrders = chosenOrds.length > 0 && amount >= ordSum;
+        const surplus = settledOrders ? (amount - ordSum) : 0;
+
+        if (settledOrders) {
+          for (const co of chosenOrds) {
+            const origOrd = unpaidSalesOrders.find(o => o.code === co.code);
+            if (origOrd) {
+              origOrd.paid = true;
+              origOrd.totalSell = 0;
+            }
+          }
+        }
+
+        const recPayload = {
+          type: "receipt",
+          code,
+          status: "Đã thu",
+          used: settledOrders,
+          customer,
+          date,
+          dateLabel: fmtDateDisplay(date),
+          amount,
+          diff: ordSum > 0 ? (ordSum - amount) : 0,
+          note: note || (chosenOrds.length > 0 ? `Thu tiền ${chosenOrds.length} phiếu bán hàng` : "Thu tiền khách hàng"),
+          creator: curCreator,
+          appliedOrders: chosenOrds.map(o => ({ code: o.code, date: o.date, totalSell: o.totalSell, note: o.note }))
+        };
+
+        if (modalMode === "create") {
+          vouchers.unshift({ id: Date.now(), ...recPayload });
+        } else {
+          const v = vouchers.find(x => x.id === activeVoucherId);
+          if (v) Object.assign(v, recPayload);
+        }
+
+        let extraMsg = "";
+        if (surplus > 0) {
+          const newDepCode = `PDC-${dateCompact}-${String(vouchers.filter(v => v.type === "deposit").length + 1).padStart(2, "0")}`;
+          vouchers.unshift({
+            id: Date.now() + 1,
+            type: "deposit",
+            code: newDepCode,
+            status: "Đã cọc",
+            used: false,
+            customer,
+            date,
+            dateLabel: fmtDateDisplay(date),
+            amount: surplus,
+            diff: 0,
+            note: `Tự động tạo từ tiền thu dư ở phiếu ${code} (${fmtMoney(amount)} − ${fmtMoney(ordSum)})`,
+            creator: curCreator
+          });
+          extraMsg = ` · Tự động tạo phiếu đặt cọc mới ${newDepCode} (${fmtMoney(surplus)})`;
+        }
+
+        showToast((modalMode === "create"
+          ? `Đã tạo Phiếu thu tiền ${code} (${fmtMoney(amount)})`
+          : `Đã cập nhật Phiếu thu tiền ${code}`) + extraMsg);
+        closeModal("voucherModal");
+        persistFinanceStorage();
+        switchScreen("receipt");
+        return;
+      }
+
+      if (modalType === "deposit" || (TYPE_META[modalType] && TYPE_META[modalType].isCustom)) {
+        const isCustom = !!(TYPE_META[modalType] && TYPE_META[modalType].isCustom);
+        const amount = parseMoneyVal("dpAmount");
+        if (amount <= 0) { showToast("Vui lòng nhập số tiền lớn hơn 0"); return; }
+
+        const finalStatus = isCustom ? "Hoàn tất" : status;
+        if (modalMode === "create") {
+          vouchers.unshift({
+            id: Date.now(), type: modalType, code, status: finalStatus, used: false, customer, date,
+            dateLabel: fmtDateDisplay(date), amount, diff: 0, note, creator: curCreator
+          });
+        } else {
+          const v = vouchers.find(x => x.id === activeVoucherId);
+          if (v) Object.assign(v, { code, status: finalStatus, customer, date, dateLabel: fmtDateDisplay(date), amount, note });
+        }
+
+        let receiptMsg = "";
+        if (modalType === "deposit" && finalStatus === "Đã cọc" && amount > 0) {
+          const alreadyHasReceipt = vouchers.some(x => x.type === "receipt" && x.sourceVoucherCode === code);
+          if (!alreadyHasReceipt) {
+            const rc = createAutoReceipt({
+              customer,
+              date,
+              amount,
+              sourceCode: code,
+              note: `Thu tiền đặt cọc từ phiếu ${code}${note ? " · " + note : ""}`,
+              creator: curCreator
+            });
+            receiptMsg = ` · Tự động tạo Phiếu thu tiền ${rc}`;
+          }
+        }
+
+        showToast((modalMode === "create"
+          ? `Đã tạo ${TYPE_META[modalType].label} ${code} (${fmtMoney(amount)})`
+          : `Đã cập nhật ${TYPE_META[modalType].label} ${code}`) + receiptMsg);
+        closeModal("voucherModal");
+        persistFinanceStorage();
+        switchScreen(modalType);
+        return;
+      }
+
+      if (modalType === "disburse") {
+        const deps = getActiveDisburseDepositsForModal().filter(d => d.checked);
+        const depSum = deps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        const amount = getDisburseTotal();
+        const reason = "Chi từ Đặt cọc / Phiếu thanh toán / Phiếu mua hàng";
+
+        if (deps.length === 0) {
+          showToast("Vui lòng tick chọn ít nhất 1 chứng từ (Đặt cọc, Phiếu thanh toán hoặc Phiếu mua hàng)");
+          return;
+        }
+        if (amount <= 0) {
+          showToast("Vui lòng nhập số tiền chi lớn hơn 0");
+          return;
+        }
+        if (amount > depSum) {
+          showToast(`Số tiền chi phải bằng đúng tổng chứng từ đã chọn (${fmtMoney(depSum)}), hiện đang vượt ${fmtMoney(amount - depSum)}`);
+          return;
+        }
+        if (amount < depSum) {
+          showToast(`Số tiền chi phải bằng đúng tổng chứng từ đã chọn (${fmtMoney(depSum)}), hiện đang thiếu ${fmtMoney(depSum - amount)}`);
+          return;
+        }
+
+        const remain = 0;
+        let extraMsg = "";
+
+        if (status === "Hoàn tất") {
+          for (const d of deps) {
+            if (d.sourceType === "deposit") {
+              const origDep = vouchers.find(v => v.id === d.refId || v.code === d.code);
+              if (origDep) {
+                origDep.used = true;
+                origDep.note = origDep.note
+                  ? `${origDep.note} · Đã khấu trừ cho phiếu chi ${code}`
+                  : `Đã khấu trừ cho phiếu chi ${code}`;
+              }
+            } else if (d.sourceType === "payment") {
+              const origPay = vouchers.find(v => v.id === d.refId || v.code === d.code);
+              if (origPay) {
+                origPay.disbursed = true;
+                origPay.note = origPay.note
+                  ? `${origPay.note} · Đã chi qua phiếu ${code}`
+                  : `Đã chi qua phiếu ${code}`;
+              }
+            } else if (d.sourceType === "trip") {
+              if (!disbursedTripCodes.includes(d.code)) disbursedTripCodes.push(d.code);
+            }
+          }
+        }
+
+        const payload = {
+          type: "disburse",
+          code,
+          status,
+          customer,
+          date,
+          dateLabel: fmtDateDisplay(date),
+          amount,
+          disburseAmounts: disburseAmounts.map(r => (r && typeof r === "object" ? { ...r } : { amount: Number(r) || 0, date, note: "" })),
+          depositApplied: depSum,
+          diff: remain > 0 ? -remain : 0,
+          reason,
+          note: note || `${reason} (${deps.length} chứng từ)`,
+          appliedDeposits: deps.map(d => ({
+            sourceType: d.sourceType || "deposit",
+            sourceLabel: d.sourceLabel || "Đặt cọc",
+            code: d.code,
+            date: d.date,
+            amount: d.amount,
+            note: d.note
+          }))
+        };
+
+        if (modalMode === "create") {
+          vouchers.unshift({ id: Date.now(), ...payload, creator: getCurrentCreator() });
+          showToast(`Đã tạo phiếu chi ${code} (${fmtMoney(amount)})${extraMsg}`);
+        } else {
+          const v = vouchers.find(x => x.id === activeVoucherId);
+          if (v) Object.assign(v, payload);
+          showToast((forceComplete ? `Đã chốt phiếu chi ${code}` : `Đã lưu nháp phiếu chi ${code}`) + extraMsg);
+        }
+        closeModal("voucherModal");
+        persistFinanceStorage();
+        switchScreen("disburse");
+        return;
+      }
+
+      // === SAVE PAYMENT WITH DEPOSIT & RECEIPT SURPLUS HANDLING ===
+      const deps = getActiveDepositsForModal().filter(d => d.checked);
+      const depSum = deps.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const recs = getActiveReceiptsForModal().filter(r => r.checked);
+      const recSum = recs.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const appliedCredit = depSum + recSum;
+      const chosenOrders = draftOrderRows.filter(o => o.checked);
+      if (chosenOrders.length === 0 && customerPaidAmount <= 0) {
+        showToast("Vui lòng nhập số tiền khách đưa hoặc bấm 'Lấy danh sách chứng từ' và tick chọn phiếu bán hàng");
+        return;
+      }
+      const validPaidRows = customerPaidAmounts.filter(r => (Number(r && typeof r === "object" ? r.amount : r) || 0) > 0);
+      if (chosenOrders.length === 0 && customerPaidAmount > 0) {
+        const createdCodes = [];
+        for (const r of validPaidRows) {
+          const amt = Number(r.amount) || 0;
+          const rDate = r.date || date;
+          const rNote = (r.note || "").trim() || note || "Thu tiền khách hàng";
+          const rc = createAutoReceipt({
+            customer,
+            date: rDate,
+            amount: amt,
+            sourceCode: "",
+            note: rNote,
+            creator: curCreator,
+            used: false
+          });
+          createdCodes.push(rc);
+        }
+        closeModal("voucherModal");
+        persistFinanceStorage();
+        switchScreen("receipt");
+        showToast(`Đã tự động tạo ${createdCodes.length} Phiếu thu tiền (${createdCodes.join(", ")}) · Tổng ${fmtMoney(customerPaidAmount)}`);
+        return;
+      }
+      const paySum = chosenOrders.reduce((a, b) => a + (Number(b.totalSell) || 0), 0);
+      const totalIn = appliedCredit + customerPaidAmount;
+      if (chosenOrders.length > 0 && totalIn < paySum) {
+        showToast(`Số tiền thanh toán chưa đủ (còn thiếu ${fmtMoney(paySum - totalIn)}). Chỉ cho phép thanh toán khi bằng hoặc dư`);
+        return;
+      }
+      const diff = paySum - appliedCredit;
+      const netDiff = paySum - totalIn;
+      const finalPayStatus = "Đã thanh toán";
+      let extraMsg = "";
+
+      if (status === "Đã thanh toán") {
+        // Mark applied deposits as used
+        for (const d of deps) {
+          const origDep = vouchers.find(v => v.id === d.id);
+          if (origDep) {
+            origDep.used = true;
+            origDep.note = origDep.note
+              ? `${origDep.note} · Đã khấu trừ vào phiếu ${code}`
+              : `Đã khấu trừ vào phiếu ${code}`;
+          }
+        }
+        // Mark applied receipts as used
+        for (const r of recs) {
+          const origRec = vouchers.find(v => v.id === r.id);
+          if (origRec) {
+            origRec.used = true;
+            origRec.note = origRec.note
+              ? `${origRec.note} · Đã khấu trừ vào phiếu ${code}`
+              : `Đã khấu trừ vào phiếu ${code}`;
+          }
+        }
+        // Mark selected sales orders as paid
+        for (const co of chosenOrders) {
+          const origOrd = unpaidSalesOrders.find(o => o.code === co.code);
+          if (origOrd) {
+            origOrd.paid = true;
+            origOrd.totalSell = 0;
+          }
+        }
+        // Auto-create Phiếu thu tiền when customer entered payment amount
+        if (customerPaidAmount > 0) {
+          const alreadyHasReceipt = vouchers.some(x => x.type === "receipt" && x.sourceVoucherCode === code);
+          if (!alreadyHasReceipt) {
+            const createdCodes = [];
+            for (const r of validPaidRows) {
+              const amt = Number(r.amount) || 0;
+              const rDate = r.date || date;
+              const rowNote = (r.note || "").trim();
+              const combinedNote = `Thu tiền khách nhập từ phiếu thanh toán ${code}${rowNote ? " · " + rowNote : (note ? " · " + note : "")}`;
+              const rc = createAutoReceipt({
+                customer,
+                date: rDate,
+                amount: amt,
+                sourceCode: code,
+                note: combinedNote,
+                creator: curCreator,
+                used: true
+              });
+              createdCodes.push(rc);
+            }
+            extraMsg += ` · Tự động tạo Phiếu thu tiền ${createdCodes.join(", ")} (${fmtMoney(customerPaidAmount)})`;
+          }
+        }
+        // If totalIn > paySum => auto-create new deposit voucher OR refund disbursement voucher!
+        const surplus = totalIn - paySum;
+        if (surplus > 0) {
+          if (surplusAction === "new_deposit") {
+            const newDepCode = `PDC-${dateCompact}-${String(vouchers.filter(v => v.type === "deposit").length + 1).padStart(2, "0")}`;
+            vouchers.unshift({
+              id: Date.now() + 1,
+              type: "deposit",
+              code: newDepCode,
+              status: "Đã cọc",
+              used: false,
+              customer,
+              date,
+              dateLabel: fmtDateDisplay(date),
+              amount: surplus,
+              diff: 0,
+              note: `Tự động tạo từ tiền dư sau phiếu ${code} (${fmtMoney(totalIn)} − ${fmtMoney(paySum)})`,
+              creator: getCurrentCreator()
+            });
+            extraMsg += ` · Tự động tạo phiếu đặt cọc mới ${newDepCode} (${fmtMoney(surplus)})`;
+          } else {
+            const newPcCode = `PC-${dateCompact}-${String(vouchers.filter(v => v.type === "disburse").length + 1).padStart(2, "0")}`;
+            vouchers.unshift({
+              id: Date.now() + 2,
+              type: "disburse",
+              code: newPcCode,
+              status: "Hoàn tất",
+              customer,
+              date,
+              dateLabel: fmtDateDisplay(date),
+              amount: surplus,
+              diff: 0,
+              reason: "Trả tiền thừa cho khách",
+              note: `Hoàn trả tiền thừa sau phiếu ${code} (${fmtMoney(totalIn)} − ${fmtMoney(paySum)})`,
+              creator: getCurrentCreator()
+            });
+            extraMsg += ` · Tự động tạo phiếu chi hoàn tiền ${newPcCode} (${fmtMoney(surplus)})`;
+          }
+        }
+      }
+
+      const hasAnySurplus = totalIn > paySum;
+      const payload = {
+        type: "payment",
+        code,
+        status: finalPayStatus,
+        customer,
+        date,
+        dateLabel: fmtDateDisplay(date),
+        amount: paySum,
+        depositApplied: depSum,
+        receiptApplied: recSum,
+        customerPaidAmount,
+        customerPaidAmounts: customerPaidAmounts.map(r => (r && typeof r === "object" ? { ...r } : { amount: Number(r) || 0, date, note: "" })),
+        diff: netDiff,
+        surplusAction: hasAnySurplus ? surplusAction : "none",
+        note: note || `Thanh toán ${chosenOrders.length} phiếu bán hàng`,
+        creator: getCurrentCreator(),
+        appliedDeposits: deps.map(d => ({ code: d.code, date: d.date, amount: d.amount, note: d.note })),
+        appliedReceipts: recs.map(r => ({ code: r.code, date: r.date, amount: r.amount, note: r.note })),
+        paidOrders: chosenOrders.map(o => ({ code: o.code, date: o.date, totalSell: o.totalSell, payAmount: o.totalSell, note: o.note }))
+      };
+
+      if (modalMode === "create") {
+        vouchers.unshift({ id: Date.now(), ...payload });
+      } else {
+        const v = vouchers.find(x => x.id === activeVoucherId);
+        if (v) Object.assign(v, payload);
+      }
+
+      closeModal("voucherModal");
+      persistFinanceStorage();
+      switchScreen("payment");
+      showToast((forceComplete ? `Đã chốt phiếu thanh toán ${code}` : `Đã lưu nháp phiếu thanh toán ${code}`) + extraMsg);
+    }
+
+    // ================= LOCALSTORAGE SYNC (LIÊN THÔNG 3 MÀN HÌNH) =================
+    function loadFinanceStorage() {
+      try {
+        const savedCustomTypes = JSON.parse(localStorage.getItem("asa_custom_types_v1") || "null");
+        if (savedCustomTypes && typeof savedCustomTypes === "object") {
+          Object.assign(TYPE_META, savedCustomTypes);
+        }
+        const savedVouchers = JSON.parse(localStorage.getItem("asa_vouchers_v1") || "null");
+        if (Array.isArray(savedVouchers) && savedVouchers.length > 0) {
+          vouchers = savedVouchers;
+        } else {
+          if (Array.isArray(window._ASA_EXTRA_VOUCHERS)) {
+            const seen = new Set(vouchers.map(v => v.code));
+            for (const ev of window._ASA_EXTRA_VOUCHERS) if (!seen.has(ev.code)) vouchers.push(ev);
+          }
+          localStorage.setItem("asa_vouchers_v1", JSON.stringify(vouchers));
+          localStorage.setItem("asa_seed_vouchers_v4", "1");
+        }
+        const savedTrips = JSON.parse(localStorage.getItem("asa_trips_v1") || "null");
+        if (Array.isArray(savedTrips) && savedTrips.length > 0) {
+          allTrips = savedTrips;
+        } else {
+          allTrips = [...SEED_TRIPS];
+          if (Array.isArray(window._ASA_EXTRA_TRIPS)) {
+            const seenT = new Set(allTrips.map(t => t.code));
+            for (const et of window._ASA_EXTRA_TRIPS) if (!seenT.has(et.code)) allTrips.push(et);
+          }
+          localStorage.setItem("asa_seed_trips_v5", "1");
+        }
+        const savedDisbursedTrips = JSON.parse(localStorage.getItem("asa_disbursed_trips_v1") || "null");
+        if (Array.isArray(savedDisbursedTrips)) disbursedTripCodes = savedDisbursedTrips;
+
+        const savedOrders = JSON.parse(localStorage.getItem("asa_orders_v1") || "null");
+        if (Array.isArray(savedOrders) && savedOrders.length > 0) {
+          unpaidSalesOrders = savedOrders
+            .filter(o => o.status !== "Đã thanh toán")
+            .map(o => ({
+              code: o.code,
+              customer: o.customer,
+              date: o.dateLabel || o.date,
+              totalSell: (o.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0),
+              paid: false
+            }));
+        } else {
+          const savedUnpaid = JSON.parse(localStorage.getItem("asa_unpaid_orders_v1") || "null");
+          if (Array.isArray(savedUnpaid)) unpaidSalesOrders = savedUnpaid;
+          else localStorage.setItem("asa_unpaid_orders_v1", JSON.stringify(unpaidSalesOrders));
+        }
+      } catch (e) {}
+    }
+
+    function persistFinanceStorage() {
+      try {
+        localStorage.setItem("asa_vouchers_v1", JSON.stringify(vouchers));
+        localStorage.setItem("asa_unpaid_orders_v1", JSON.stringify(unpaidSalesOrders));
+        localStorage.setItem("asa_disbursed_trips_v1", JSON.stringify(disbursedTripCodes));
+        const savedOrders = JSON.parse(localStorage.getItem("asa_orders_v1") || "null");
+        if (Array.isArray(savedOrders)) {
+          let changed = false;
+          for (const uo of unpaidSalesOrders) {
+            if (uo.paid) {
+              const target = savedOrders.find(o => o.code === uo.code);
+              if (target && target.status !== "Đã thanh toán") {
+                target.status = "Đã thanh toán";
+                changed = true;
+              }
+            }
+          }
+          if (changed) localStorage.setItem("asa_orders_v1", JSON.stringify(savedOrders));
+        }
+      } catch (e) {}
+    }
+
+    function toggleMobileSidebar(forceState) {
+      const sb = document.getElementById("appSidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      if (!sb || !bd) return;
+      const next = typeof forceState === "boolean" ? forceState : !sb.classList.contains("open");
+      sb.classList.toggle("open", next);
+      bd.classList.toggle("open", next);
+    }
+
+    window.onAsaUserChange = (name, silent = false) => {
+      currentPage = 1;
+      renderAll();
+      if (!silent) showToast(`Đã chuyển sang tài khoản: ${name}`);
+    };
+
+    // ================= BOOTSTRAP =================
+    loadFinanceStorage();
+    initOptions();
+    const initialTab = new URLSearchParams(window.location.search).get("tab");
+    switchScreen(TYPE_META[initialTab] ? initialTab : "payment");
+  </script>
+  <script src="asa-shared.js"></script>
+</body>
+</html>

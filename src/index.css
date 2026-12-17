@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F4F7FB;
+    color: #0F172A;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  button {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
+      box-shadow 150ms ease, transform 100ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(0.5px);
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input[type="text"]:not(:disabled):hover,
+  input[type="number"]:not(:disabled):hover,
+  input[type="date"]:not(:disabled):hover,
+  input[type="search"]:not(:disabled):hover,
+  select:not(:disabled):hover,
+  textarea:not(:disabled):hover {
+    border-color: #B6C5D8;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="date"]:focus,
+  input[type="search"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+
+  table thead th {
+    letter-spacing: 0.025em;
+  }
+
+  table tbody tr {
+    transition: background-color 120ms ease;
+  }
+}
+
+/* Polished modal elevation & smooth entrance */
+@keyframes asa-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+[role="dialog"] {
+  box-shadow:
+    0 24px 48px -12px rgba(15, 23, 42, 0.22),
+    0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  animation: asa-modal-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Refined primary button depth */
+button.bg-\[\#0066CC\],
+button.bg-\[\#2563EB\] {
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+button.bg-\[\#0066CC\]:not(:disabled):hover,
+button.bg-\[\#2563EB\]:not(:disabled):hover {
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+button.bg-\[\#9A3412\] {
+  box-shadow: 0 1px 2px rgba(154, 52, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+button.bg-\[\#9A3412\]:not(:disabled):hover {
+  box-shadow: 0 4px 12px -2px rgba(154, 52, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin subtle scrollbars for dense enterprise data tables & modal lists */
+.asa-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+  overscroll-behavior: contain;
+}
+
+.asa-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.asa-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.asa-scroll::-webkit-scrollbar-thumb {
+  background-color: #CBD5E1;
+  border-radius: 999px;
+}
+
+.asa-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #94A3B8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
