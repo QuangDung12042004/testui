@@ -100,8 +100,7 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
 
   const showDeposits = docsFetched && Boolean(partner) && type === 'deposit';
   const showReceipts = docsFetched && Boolean(partner) && type === 'receipt';
-  const showReceiptOrders =
-    docsFetched && Boolean(partner) && (type === 'receipt' || type === 'deposit');
+  const showReceiptOrders = docsFetched && Boolean(partner) && type === 'receipt';
   const showDisburseDocs = docsFetched && Boolean(partner) && type === 'disburse';
 
   const selectedDepSum = availableDeposits
