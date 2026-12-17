@@ -209,8 +209,8 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
 
       {/* Card 2: Chứng từ đối chiếu */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden lg:flex-1 lg:min-h-0 flex flex-col">
-        <div className="px-3.5 py-2.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
-          <h3 className="text-[13px] font-bold text-slate-900">Chứng từ đối chiếu</h3>
+        <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <h3 className="text-[14px] font-bold text-slate-900">Chứng từ đối chiếu</h3>
           {!isReadOnly && (
             <div className="flex items-center gap-2">
               {docsFetched && (
@@ -251,7 +251,7 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
             <>
               {showReceiptOrders && unpaidOrders.length > 0 && (
                 <div>
-                  <div className="px-3.5 py-2 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-xs">
+                  <div className="px-4 py-2.5 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-[13.5px]">
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -260,10 +260,10 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                           selectedOrderCodes.length === unpaidOrders.length
                         }
                         onChange={onToggleAllOrders}
-                        className="w-3.5 h-3.5 accent-amber-600 rounded cursor-pointer"
+                        className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
                       />
                       <span className="font-bold text-amber-800">Phiếu bán hàng</span>
-                      <span className="text-amber-700/80 tabular-nums">
+                      <span className="text-amber-700/80 tabular-nums text-[12.5px]">
                         ({selectedOrderCodes.length}/{unpaidOrders.length})
                       </span>
                     </div>
@@ -277,11 +277,11 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                       <div
                         key={o.code}
                         onClick={() => onToggleOrder(o.code)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
+                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
                           checked ? 'bg-amber-50/40' : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -290,22 +290,22 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                             className="mt-0.5 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
                           />
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {o.code}
                               </span>
-                              <span className="text-[11px] text-slate-400 tabular-nums">
+                              <span className="text-[12.5px] text-slate-500 tabular-nums">
                                 {o.date}
                               </span>
                             </div>
                             {o.note && (
-                              <div className="text-xs text-slate-500 truncate max-w-[420px]">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
                                 {o.note}
                               </div>
                             )}
                           </div>
                         </div>
-                        <span className="font-bold text-slate-900 text-[13px] tabular-nums shrink-0">
+                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
                           {formatDotInput(o.totalSell)} ₫
                         </span>
                       </div>
@@ -316,7 +316,7 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
 
               {showDisburseDocs && disburseSources.length > 0 && (
                 <div>
-                  <div className="px-3.5 py-2 bg-orange-50/80 border-b border-orange-100 flex items-center justify-between text-xs">
+                  <div className="px-4 py-2.5 bg-orange-50/80 border-b border-orange-100 flex items-center justify-between text-[13.5px]">
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -325,10 +325,10 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                           selectedDisburseKeys.length === disburseSources.length
                         }
                         onChange={onToggleAllDisburse}
-                        className="w-3.5 h-3.5 accent-[#9A3412] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#9A3412] rounded cursor-pointer"
                       />
                       <span className="font-bold text-[#9A3412]">Chứng từ nguồn</span>
-                      <span className="text-[#9A3412]/80 tabular-nums">
+                      <span className="text-[#9A3412]/80 tabular-nums text-[12.5px]">
                         ({selectedDisburseKeys.length}/{disburseSources.length})
                       </span>
                     </div>
@@ -342,11 +342,11 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                       <div
                         key={doc.key}
                         onClick={() => onToggleDisburseKey(doc.key)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
+                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
                           checked ? 'bg-orange-50/40' : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -355,25 +355,25 @@ export const UnifiedVoucherLedgerSection: React.FC<UnifiedVoucherLedgerSectionPr
                             className="mt-0.5 w-4 h-4 accent-[#9A3412] rounded cursor-pointer shrink-0"
                           />
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {doc.code}
                               </span>
-                              <span className="text-[11px] font-medium text-slate-500">
+                              <span className="text-[12.5px] font-medium text-slate-500">
                                 · {doc.sourceLabel}
                               </span>
-                              <span className="text-[11px] text-slate-400 tabular-nums">
+                              <span className="text-[12.5px] text-slate-500 tabular-nums">
                                 {doc.date}
                               </span>
                             </div>
                             {doc.note && (
-                              <div className="text-xs text-slate-500 truncate max-w-[420px]">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
                                 {doc.note}
                               </div>
                             )}
                           </div>
                         </div>
-                        <span className="font-bold text-slate-900 text-[13px] tabular-nums shrink-0">
+                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
                           {formatDotInput(doc.amount)} ₫
                         </span>
                       </div>

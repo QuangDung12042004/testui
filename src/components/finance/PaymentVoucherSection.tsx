@@ -143,7 +143,6 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
   onClearError,
 }) => {
   const [lastUpdated, setLastUpdated] = useState<string>(() => formatCurrentTimeHHMM());
-  const [docTab, setDocTab] = useState<'all' | 'deposit' | 'receipt' | 'order'>('all');
 
   useEffect(() => {
     setLastUpdated(formatCurrentTimeHHMM());
@@ -296,40 +295,13 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
 
       {/* Card 2: Chứng từ đối chiếu */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden lg:flex-1 lg:min-h-0 flex flex-col">
-        <div className="px-3.5 py-2.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-[13px] font-bold text-slate-900">Chứng từ đối chiếu</h3>
-            {showDocsList && (
-              <div className="inline-flex items-center rounded-lg bg-slate-200/70 p-0.5 text-[11.5px] font-semibold">
-                {(
-                  [
-                    { key: 'all', label: `Tất cả (${totalDocsCount})` },
-                    { key: 'deposit', label: `Đặt cọc (${depCount})` },
-                    { key: 'receipt', label: `Phiếu thu (${recCount})` },
-                    { key: 'order', label: `Bán hàng (${ordCount})` },
-                  ] as const
-                ).map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    onClick={() => setDocTab(t.key)}
-                    className={`px-2 py-1 rounded-md transition-colors ${
-                      docTab === t.key
-                        ? 'bg-white text-[#0066CC] shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <h3 className="text-[14px] font-bold text-slate-900">Chứng từ đối chiếu</h3>
 
           {!isReadOnly && (
             <div className="flex items-center gap-2">
               {docsFetched && (
-                <span className="text-[11px] text-slate-400 tabular-nums hidden sm:inline">
+                <span className="text-xs text-slate-400 tabular-nums hidden sm:inline">
                   Cập nhật {lastUpdated}
                 </span>
               )}
@@ -360,9 +332,9 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
             </div>
           ) : (
             <>
-              {(docTab === 'all' || docTab === 'deposit') && depCount > 0 && (
+              {depCount > 0 && (
                 <div>
-                  <div className="px-3.5 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between text-xs">
+                  <div className="px-4 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between text-[13.5px]">
                     <div className="flex items-center gap-2">
                       {!isReadOnly && (
                         <input
@@ -372,11 +344,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             selectedDepositIds.length === availableDeposits.length
                           }
                           onChange={onToggleAllDeposits}
-                          className="w-3.5 h-3.5 accent-emerald-600 rounded cursor-pointer"
+                          className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
                         />
                       )}
                       <span className="font-bold text-emerald-800">Đặt cọc</span>
-                      <span className="text-emerald-700/80 tabular-nums">
+                      <span className="text-emerald-700/80 tabular-nums text-[12.5px]">
                         ({isReadOnly ? depCount : `${selectedDepositIds.length}/${depCount}`})
                       </span>
                     </div>
@@ -391,11 +363,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                       <div
                         key={`dep-${d.code}`}
                         onClick={() => !isReadOnly && onToggleDeposit(id)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
+                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
                           checked ? 'bg-emerald-50/40' : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           {!isReadOnly && (
                             <input
                               type="checkbox"
@@ -406,22 +378,22 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {d.code}
                               </span>
-                              <span className="text-[11px] text-slate-400 tabular-nums">
+                              <span className="text-[12.5px] text-slate-500 tabular-nums">
                                 {'dateLabel' in d ? d.dateLabel : d.date}
                               </span>
                             </div>
                             {d.note && (
-                              <div className="text-xs text-slate-500 truncate max-w-[420px]">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
                                 {d.note}
                               </div>
                             )}
                           </div>
                         </div>
-                        <span className="font-bold text-emerald-700 text-[13px] tabular-nums shrink-0">
+                        <span className="font-bold text-emerald-700 text-[14.5px] tabular-nums shrink-0">
                           {formatDotInput(d.amount)} ₫
                         </span>
                       </div>
@@ -430,9 +402,9 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                 </div>
               )}
 
-              {(docTab === 'all' || docTab === 'receipt') && recCount > 0 && (
+              {recCount > 0 && (
                 <div>
-                  <div className="px-3.5 py-2 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between text-xs">
+                  <div className="px-4 py-2.5 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between text-[13.5px]">
                     <div className="flex items-center gap-2">
                       {!isReadOnly && (
                         <input
@@ -442,11 +414,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             selectedReceiptIds.length === availableReceipts.length
                           }
                           onChange={onToggleAllReceipts}
-                          className="w-3.5 h-3.5 accent-[#0066CC] rounded cursor-pointer"
+                          className="w-4 h-4 accent-[#0066CC] rounded cursor-pointer"
                         />
                       )}
                       <span className="font-bold text-[#0052A3]">Phiếu thu tiền</span>
-                      <span className="text-[#0066CC]/80 tabular-nums">
+                      <span className="text-[#0066CC]/80 tabular-nums text-[12.5px]">
                         ({isReadOnly ? recCount : `${selectedReceiptIds.length}/${recCount}`})
                       </span>
                     </div>
@@ -461,11 +433,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                       <div
                         key={`rec-${r.code}`}
                         onClick={() => !isReadOnly && onToggleReceipt(id)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
+                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
                           checked ? 'bg-blue-50/40' : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           {!isReadOnly && (
                             <input
                               type="checkbox"
@@ -476,22 +448,22 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {r.code}
                               </span>
-                              <span className="text-[11px] text-slate-400 tabular-nums">
+                              <span className="text-[12.5px] text-slate-500 tabular-nums">
                                 {'dateLabel' in r ? r.dateLabel : r.date}
                               </span>
                             </div>
                             {r.note && (
-                              <div className="text-xs text-slate-500 truncate max-w-[420px]">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
                                 {r.note}
                               </div>
                             )}
                           </div>
                         </div>
-                        <span className="font-bold text-[#0066CC] text-[13px] tabular-nums shrink-0">
+                        <span className="font-bold text-[#0066CC] text-[14.5px] tabular-nums shrink-0">
                           {formatDotInput(r.amount)} ₫
                         </span>
                       </div>
@@ -500,9 +472,9 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                 </div>
               )}
 
-              {(docTab === 'all' || docTab === 'order') && ordCount > 0 && (
+              {ordCount > 0 && (
                 <div>
-                  <div className="px-3.5 py-2 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-xs">
+                  <div className="px-4 py-2.5 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-[13.5px]">
                     <div className="flex items-center gap-2">
                       {!isReadOnly && (
                         <input
@@ -512,11 +484,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             selectedOrderCodes.length === unpaidOrders.length
                           }
                           onChange={onToggleAllOrders}
-                          className="w-3.5 h-3.5 accent-amber-600 rounded cursor-pointer"
+                          className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
                         />
                       )}
                       <span className="font-bold text-amber-800">Phiếu bán hàng</span>
-                      <span className="text-amber-700/80 tabular-nums">
+                      <span className="text-amber-700/80 tabular-nums text-[12.5px]">
                         ({isReadOnly ? ordCount : `${selectedOrderCodes.length}/${ordCount}`})
                       </span>
                     </div>
@@ -530,11 +502,11 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                       <div
                         key={`ord-${o.code}`}
                         onClick={() => !isReadOnly && onToggleOrder(o.code)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
+                        className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer border-b border-slate-100 last:border-b-0 ${
                           checked ? 'bg-amber-50/40' : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
                           {!isReadOnly && (
                             <input
                               type="checkbox"
@@ -545,22 +517,22 @@ export const PaymentVoucherSection: React.FC<PaymentVoucherSectionProps> = ({
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-mono text-[13.5px] font-bold text-slate-900">
                                 {o.code}
                               </span>
-                              <span className="text-[11px] text-slate-400 tabular-nums">
+                              <span className="text-[12.5px] text-slate-500 tabular-nums">
                                 {o.date}
                               </span>
                             </div>
                             {o.note && (
-                              <div className="text-xs text-slate-500 truncate max-w-[420px]">
+                              <div className="text-[13px] text-slate-600 truncate max-w-[460px] mt-0.5">
                                 {o.note}
                               </div>
                             )}
                           </div>
                         </div>
-                        <span className="font-bold text-slate-900 text-[13px] tabular-nums shrink-0">
+                        <span className="font-bold text-slate-900 text-[14.5px] tabular-nums shrink-0">
                           {formatDotInput(o.totalSell)} ₫
                         </span>
                       </div>
